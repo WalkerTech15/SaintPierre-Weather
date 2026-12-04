@@ -146,6 +146,21 @@ describe("bindMapLayerControls", () => {
     expect(chosen).toEqual([]);
   });
 
+  it("reveals the entire focused layer in either direction without moving an already visible one", () => {
+    const row = rows[0];
+    row.getBoundingClientRect = () => ({ left: 100, right: 400 });
+    bindMapLayerControls();
+    const [, focusin] = row.addEventListener.mock.calls.find(([event]) => event === "focusin");
+    const focus = (left, right) =>
+      focusin({ target: { matches: () => true, getBoundingClientRect: () => ({ left, right }) } });
+    focus(350, 425.5);
+    expect(row.scrollLeft).toBe(26);
+    focus(120, 375);
+    expect(row.scrollLeft).toBe(26);
+    focus(89.5, 200);
+    expect(row.scrollLeft).toBe(15);
+  });
+
   it("refreshes the edge fades whenever a row scrolls", () => {
     bindMapLayerControls();
     expect(rows[0].addEventListener).toHaveBeenCalledWith("scroll", updateMapLayerFades, {

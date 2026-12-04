@@ -55,8 +55,17 @@ export function bindMapLayerControls() {
     options[next].focus();
     setMapLayer(options[next].dataset.mapLayer);
   });
-  $$(".map-layer-row").forEach((row) =>
-    row.addEventListener("scroll", updateMapLayerFades, { passive: true }),
-  );
+  $$(".map-layer-row").forEach((row) => {
+    row.addEventListener("scroll", updateMapLayerFades, { passive: true });
+    row.addEventListener("focusin", ({ target }) => {
+      if (!target.matches(".map-layer") || row.scrollWidth <= row.clientWidth) return;
+      /* Moving focus can leave a partly visible radio where it was. Reveal
+         all of it without scrolling the surrounding map or page. */
+      const rail = row.getBoundingClientRect();
+      const button = target.getBoundingClientRect();
+      if (button.left < rail.left) row.scrollLeft += Math.floor(button.left - rail.left);
+      else if (button.right > rail.right) row.scrollLeft += Math.ceil(button.right - rail.right);
+    });
+  });
   updateMapLayerFades();
 }

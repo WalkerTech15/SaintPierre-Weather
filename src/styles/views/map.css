@@ -2139,7 +2139,6 @@ body[data-theme="dark"] .map-hour > span {
     scrollbar-width: thin;
     scrollbar-color: var(--text-3) transparent;
     overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
   }
   .map-layer-row::-webkit-scrollbar {
     display: block;
@@ -2148,9 +2147,6 @@ body[data-theme="dark"] .map-hour > span {
   .map-layer-row::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: var(--text-3);
-  }
-  .map-layer {
-    scroll-snap-align: start;
   }
   .map-layer-fade {
     display: none; /* the scrollbars indicate overflow without covering labels */

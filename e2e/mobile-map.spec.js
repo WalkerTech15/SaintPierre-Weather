@@ -79,13 +79,16 @@ test.describe("map workspace on a phone", () => {
     const layers = app.locator(".map-layer:enabled");
     for (const layer of await layers.all()) {
       await layer.focus(); // the radio group's keyboard focus must reveal the entire label
+      const type = await layer.getAttribute("data-map-layer");
       await expect
-        .poll(() =>
-          layer.evaluate((button) => {
-            const row = button.closest(".map-layer-row").getBoundingClientRect();
-            const rect = button.getBoundingClientRect();
-            return rect.left >= row.left - 1 && rect.right <= row.right + 1;
-          }),
+        .poll(
+          () =>
+            layer.evaluate((button) => {
+              const row = button.closest(".map-layer-row").getBoundingClientRect();
+              const rect = button.getBoundingClientRect();
+              return rect.left >= row.left - 1 && rect.right <= row.right + 1;
+            }),
+          { message: `The ${type} button should be fully visible` },
         )
         .toBe(true);
     }
