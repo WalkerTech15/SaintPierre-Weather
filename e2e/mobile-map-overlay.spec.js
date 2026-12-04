@@ -98,17 +98,12 @@ test.describe("map overlay controls on a phone", () => {
     const map = page.locator("#worldMap");
     await map.scrollIntoViewIfNeeded();
     const box = await map.boundingBox();
-    /* Task 5: the detail panel is now a bottom sheet that overlaps the LOWER
-       part of the map on a short phone (the map card can be taller than the
-       viewport itself), by design — "half" is sized to leave the map's own
-       top portion genuinely tappable, not its exact geometric centre, which
-       can fall under the sheet. Tap below the two-row layer switcher (Phase
-       3), still clearly above where the sheet may legitimately cover, to
-       exercise the same click-to-select pipeline without landing on either
-       floating control. */
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.35);
+    const switcher = await page.locator(".map-layer-switcher").boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, switcher.y + switcher.height + 24);
 
-    await expect(page.locator("#mapWeatherPanel .map-panel-location h2")).toHaveText("Tarbes");
+    const peek = page.locator("#mapWeatherPanel .map-panel-peek");
+    await expect(peek).toBeVisible();
+    await expect(peek).toContainText("Tarbes");
     expect(await docOverflow(page)).toBeLessThanOrEqual(0);
   });
 

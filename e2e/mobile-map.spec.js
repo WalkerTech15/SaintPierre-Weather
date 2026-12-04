@@ -18,7 +18,7 @@ test.describe("map workspace on a phone", () => {
     await expect(map).toBeVisible();
     await expect(panel).toBeVisible();
     await expect(panel).toHaveCSS("position", "fixed");
-    await expect(panel).toHaveAttribute("data-sheet-state", "half");
+    await expect(panel).toHaveAttribute("data-sheet-state", "collapsed");
 
     const viewport = app.viewportSize();
     /* The sheet keeps a fixed 84vh layout box and translates offscreen;
@@ -26,7 +26,7 @@ test.describe("map workspace on a phone", () => {
     const visibleHeight = await panel.evaluate(
       (el) => window.innerHeight - el.getBoundingClientRect().top,
     );
-    expect(Math.abs(visibleHeight - viewport.height * 0.3)).toBeLessThan(2);
+    expect(Math.abs(visibleHeight - 88)).toBeLessThan(2);
     const panelBox = await panel.boundingBox();
     expect(panelBox.x).toBeGreaterThanOrEqual(0);
     expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(viewport.width + 1);
@@ -52,6 +52,7 @@ test.describe("map workspace on a phone", () => {
     await app.locator("#burgerBtn").click();
     await app.locator('.side-item[data-view="map"]').click();
 
+    await app.locator("#mapPanelHandle").click();
     const identity = app.locator("#mapWeatherPanel .geo-identity");
     await expect(identity).toBeVisible();
     await expect(identity.locator(".geo-chip")).toHaveCount(2);
@@ -65,6 +66,30 @@ test.describe("map workspace on a phone", () => {
     });
     expect(overflow.doc).toBeLessThanOrEqual(0);
     expect(overflow.row).toBeLessThanOrEqual(0);
+  });
+
+  test("on a narrow phone, every usable layer can be brought fully into view", async ({ app }) => {
+    await app.setViewportSize({ width: 320, height: 667 });
+    await app.locator("#burgerBtn").click();
+    await app.locator('.side-item[data-view="map"]').click();
+
+    const rows = app.locator(".map-layer-row");
+    await expect(rows.first()).toHaveCSS("scrollbar-width", "thin");
+    await expect(rows.first().locator(".map-layer-fade-right")).toBeHidden();
+    const layers = app.locator(".map-layer:enabled");
+    for (const layer of await layers.all()) {
+      await layer.focus(); // the radio group's keyboard focus must reveal the entire label
+      await expect
+        .poll(() =>
+          layer.evaluate((button) => {
+            const row = button.closest(".map-layer-row").getBoundingClientRect();
+            const rect = button.getBoundingClientRect();
+            return rect.left >= row.left - 1 && rect.right <= row.right + 1;
+          }),
+        )
+        .toBe(true);
+    }
+    await expect(app.locator("#mapWeatherPanel")).toHaveAttribute("data-sheet-state", "collapsed");
   });
 
   test("the country filter pills wrap cleanly, stay touch-friendly, and the active one stays visible", async ({

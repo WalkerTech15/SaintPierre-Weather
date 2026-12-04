@@ -12,7 +12,7 @@
  * unit-testable without a browser. */
 
 export const SHEET_STATES = ["collapsed", "half", "expanded"];
-export const DEFAULT_SHEET_STATE = "half";
+export const DEFAULT_SHEET_STATE = "collapsed";
 
 /* Kept in sync with the panel's own mobile breakpoint in map.css. */
 export const SHEET_BREAKPOINT = "(max-width: 820px)";

@@ -8,7 +8,7 @@ import { test, expect } from "./mocks.js";
 async function openMapPanel(app) {
   await app.locator("#burgerBtn").click();
   await app.locator('.side-item[data-view="map"]').click();
-  await expect(app.locator("#mapWeatherPanel .map-panel-head")).toBeVisible();
+  await expect(app.locator("#mapPanelHandle")).toBeVisible();
 }
 
 const panel = (app) => app.locator("#mapWeatherPanel");
@@ -27,9 +27,9 @@ test.describe("mobile map detail sheet", () => {
 
     const measureVisibleHeight = () =>
       sheet.evaluate((el) => window.innerHeight - el.getBoundingClientRect().top);
-    expect(Math.abs((await measureVisibleHeight()) - app.viewportSize().height * 0.3)).toBeLessThan(
-      2,
-    );
+    await expect.poll(measureVisibleHeight).toBeCloseTo(88, 0);
+    await handle(app).click(); // collapsed → half
+    await expect.poll(measureVisibleHeight).toBeCloseTo(app.viewportSize().height * 0.3, 0);
 
     await handle(app).click(); // half → expanded
     await expect(sheet).toHaveAttribute("data-sheet-state", "expanded");
@@ -44,13 +44,17 @@ test.describe("mobile map detail sheet", () => {
     expect((await sheet.boundingBox()).height).toBeCloseTo(fullHeight, 0);
   });
 
-  test("opens at the default 'half' state, not fully collapsed or fully expanded", async ({
-    app,
-  }) => {
+  test("starts with a compact, tappable city and temperature preview", async ({ app }) => {
     await openMapPanel(app);
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "collapsed");
+    await expect(app.locator(".map-panel-body")).toBeHidden();
+    const peek = app.locator(".map-panel-peek");
+    await expect(peek).toBeVisible();
+    await expect(peek).toContainText("Paris");
+    await expect(peek.locator("b")).toContainText("°");
+    await peek.tap();
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
     await expect(app.locator(".map-panel-body")).toBeVisible();
-    await expect(app.locator(".map-panel-peek")).toBeHidden();
   });
 
   test("no horizontal page overflow with the sheet open", async ({ app }) => {
@@ -63,6 +67,8 @@ test.describe("mobile map detail sheet", () => {
 
   test("tapping the handle cycles collapsed → half → expanded → collapsed", async ({ app }) => {
     await openMapPanel(app);
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "collapsed");
+    await handle(app).click();
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
 
     await handle(app).click();
@@ -83,6 +89,8 @@ test.describe("mobile map detail sheet", () => {
 
   test("the handle exposes aria-expanded, false only when collapsed", async ({ app }) => {
     await openMapPanel(app);
+    await expect(handle(app)).toHaveAttribute("aria-expanded", "false");
+    await handle(app).click();
     await expect(handle(app)).toHaveAttribute("aria-expanded", "true"); // half
     await handle(app).click();
     await expect(handle(app)).toHaveAttribute("aria-expanded", "true"); // expanded
@@ -94,6 +102,8 @@ test.describe("mobile map detail sheet", () => {
     await openMapPanel(app);
     await handle(app).focus();
 
+    await app.keyboard.press("ArrowUp");
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
     await app.keyboard.press("ArrowUp");
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "expanded");
     await app.keyboard.press("ArrowUp"); // already at the top — clamps, does not error
@@ -117,6 +127,7 @@ test.describe("mobile map detail sheet", () => {
 
   test("Escape collapses an open sheet and returns focus to the handle", async ({ app }) => {
     await openMapPanel(app);
+    await handle(app).click();
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
 
     await app.keyboard.press("Escape");
@@ -161,7 +172,9 @@ test.describe("mobile map detail sheet", () => {
 
   test("dragging the handle up expands, dragging down collapses", async ({ app }) => {
     await openMapPanel(app);
-    await dragHandle(app, -120); // up
+    await dragHandle(app, -120); // collapsed → half
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
+    await dragHandle(app, -120); // half → expanded
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "expanded");
 
     await dragHandle(app, 400); // down, well past the threshold
@@ -173,7 +186,7 @@ test.describe("mobile map detail sheet", () => {
   }) => {
     await openMapPanel(app);
     await dragHandle(app, -10); // well under the drag threshold
-    await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "collapsed");
   });
 
   /* "expanded" is deliberately capped below 100vh (84vh — see map.css) so
@@ -204,7 +217,8 @@ test.describe("mobile map detail sheet", () => {
     app,
   }) => {
     await openMapPanel(app);
-    await handle(app).click(); // half -> expanded
+    await handle(app).click(); // collapsed → half
+    await handle(app).click(); // half → expanded
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "expanded");
 
     const sheetBox = await panel(app).boundingBox();
@@ -218,11 +232,12 @@ test.describe("mobile map detail sheet", () => {
       .toBeLessThanOrEqual(viewport.height + 1);
   });
 
-  test("a brand-new selection resets the sheet to 'half', a same-location re-render (favourite toggle) does not", async ({
+  test("a brand-new selection resets the sheet to collapsed, a same-location re-render (favourite toggle) does not", async ({
     app,
   }) => {
     await openMapPanel(app);
-    await handle(app).click(); // half -> expanded
+    await handle(app).click(); // collapsed → half
+    await handle(app).click(); // half → expanded
     await expect(panel(app)).toHaveAttribute("data-sheet-state", "expanded");
 
     /* re-render for the SAME location (toggling favourite calls
@@ -245,7 +260,8 @@ test.describe("mobile map detail sheet", () => {
 
     await app.locator("#burgerBtn").click();
     await app.locator('.side-item[data-view="map"]').click();
-    await expect(app.locator("#mapWeatherPanel .map-panel-head")).toBeVisible();
-    await expect(panel(app)).toHaveAttribute("data-sheet-state", "half");
+    await expect(app.locator("#mapPanelHandle")).toBeVisible();
+    await expect(panel(app)).toHaveAttribute("data-sheet-state", "collapsed");
+    await expect(app.locator(".map-panel-peek")).toContainText("Tokyo");
   });
 });

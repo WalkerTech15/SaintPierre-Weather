@@ -58,7 +58,7 @@ export async function selectLocation(loc) {
 
   state.loc = loc;
   bumpPhotoToken(); /* invalidate any in-flight photo swap from the previous place */
-  resetMapSheet(); /* a genuinely new selection re-peeks at "half", not wherever the last one was left */
+  resetMapSheet(); /* give a new location a compact peek, not the last location’s open sheet */
   setJSON(KEYS.lastLocation, loc);
   recordRecent(loc); /* no-op unless the user opted in — see recent-locations.js */
   renderHeroSkeleton();

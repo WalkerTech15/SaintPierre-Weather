@@ -29,7 +29,7 @@ import {
   restoreRecents,
   recentToLocation,
 } from "../features/recent-locations.js";
-import { bindMapSheet, DEFAULT_SHEET_STATE } from "../features/map-sheet.js";
+import { bindMapSheet, DEFAULT_SHEET_STATE, SHEET_BREAKPOINT } from "../features/map-sheet.js";
 import { switchView } from "./navigation.js";
 import { confirmAction } from "./confirm-dialog.js";
 import { showToast } from "./notifications.js";
@@ -164,7 +164,7 @@ async function loadAndRenderNearbyPlaces(loc) {
 let sheetState = DEFAULT_SHEET_STATE;
 let sheetController = null;
 
-/* A brand-new selection resets to the default "half" peek; re-renders of the
+/* A brand-new selection resets to the compact peek; re-renders of the
    SAME location (favourite toggle, unit/language change) must not yank the
    sheet out from under a user who just dragged it — see features/location.js. */
 export function resetMapSheet() {
@@ -176,33 +176,40 @@ export function resetMapSheet() {
    outside mobile widths — the CSS driving `data-sheet-state` is scoped to the
    same ≤820px breakpoint, so this is a no-op visually on desktop. */
 export function collapseMapSheet() {
-  if (!sheetController || sheetController.getState() === "collapsed") return false;
+  if (
+    state.view !== "map" ||
+    panelHidden ||
+    !window.matchMedia(SHEET_BREAKPOINT).matches ||
+    !sheetController ||
+    sheetController.getState() === "collapsed"
+  )
+    return false;
   sheetController.setState("collapsed");
   $("#mapPanelHandle")?.focus();
   return true;
 }
 
-function sheetHandleHtml() {
+function sheetHandleHtml(loc, wx) {
   return `<button class="map-sheet-handle" id="mapPanelHandle" type="button"
-      aria-label="${esc(t("sheetHandleLabel"))}">
+      aria-label="${esc(t("sheetHandleLabel"))}" aria-controls="mapPanelBody">
       <span class="map-sheet-grip" aria-hidden="true"></span>
+      ${panelPeekHtml(loc, wx)}
     </button>`;
 }
 
 function panelPeekHtml(loc, wx) {
-  return `<div class="map-panel-peek">
+  return `<span class="map-panel-peek">
       <span>${esc(locName(loc))}</span>
       <b>${fmtTemp(wx.current.temp)}${tempUnit()}</b>
-    </div>`;
+    </span>`;
 }
 
 function weatherPanelHtml(loc, wx) {
   const c = wx.current;
   const favorite = isFav(loc);
   return `
-    ${sheetHandleHtml()}
-    ${panelPeekHtml(loc, wx)}
-    <div class="map-panel-body">
+    ${sheetHandleHtml(loc, wx)}
+    <div class="map-panel-body" id="mapPanelBody">
       <div class="map-panel-head">
         <div class="map-panel-location">
           <span class="map-panel-pin" aria-hidden="true">●</span>
@@ -296,6 +303,7 @@ export function hideMapPanel() {
 export function renderMapPanelLoading(lat, lon) {
   const panel = $("#mapWeatherPanel");
   if (!panel) return;
+  panel.dataset.sheetState = DEFAULT_SHEET_STATE;
   panel.innerHTML = `
     <div class="map-panel-loading">
       <p class="map-panel-loading-title">
@@ -445,6 +453,7 @@ export function renderMapInfo() {
   });
   showButton.onclick = () => {
     showMapPanel();
+    if (window.matchMedia(SHEET_BREAKPOINT).matches) sheetController?.setState("half");
     $("#mapPanelClose")?.focus();
     emit("map:panel", { open: true });
   };

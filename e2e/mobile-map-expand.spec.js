@@ -61,12 +61,12 @@ test.describe("expanded map mode on mobile", () => {
 
     const sheet = app.locator("#mapWeatherPanel");
     await expect(sheet).toBeVisible();
-    await expect(sheet).toHaveAttribute("data-sheet-state", "half");
+    await expect(sheet).toHaveAttribute("data-sheet-state", "collapsed");
 
-    /* the handle still cycles it, so the sheet controller is intact and the
+    /* the handle still opens it, so the sheet controller is intact and the
        expanded layout has not covered or detached it */
     await app.locator("#mapPanelHandle").click();
-    await expect(sheet).toHaveAttribute("data-sheet-state", "expanded");
+    await expect(sheet).toHaveAttribute("data-sheet-state", "half");
   });
 
   test("Escape collapses the sheet first, and only then leaves the mode", async ({ app }) => {
@@ -74,6 +74,7 @@ test.describe("expanded map mode on mobile", () => {
     await expandBtn(app).scrollIntoViewIfNeeded();
     await expandBtn(app).click();
     await expect.poll(() => isExpanded(app)).toBe(true);
+    await app.locator("#mapPanelHandle").click();
     await expect(app.locator("#mapWeatherPanel")).toHaveAttribute("data-sheet-state", "half");
 
     /* first Escape belongs to the nearer thing — the open sheet */
@@ -170,7 +171,7 @@ const SIZES = [
 async function openExpandedWithEverything(app) {
   await app.goto("/#/map?c=43.2333,0.0782&z=9");
   await expect(app.locator("#worldMap canvas")).toBeVisible({ timeout: 20000 });
-  await expect(app.locator("#mapWeatherPanel .map-panel-location h2")).toBeVisible({
+  await expect(app.locator("#mapWeatherPanel .map-panel-peek")).toBeVisible({
     timeout: 20000,
   });
   await app.locator('.map-layer[data-map-layer="rain"]').click();
@@ -286,6 +287,9 @@ test.describe("the immersive layout at phone and tablet sizes", () => {
       return b.timeline && b.sheet && b.timeline.b <= b.sheet.t - 30;
     };
 
+    await expect(sheet).toHaveAttribute("data-sheet-state", "collapsed");
+    await expect.poll(clearOfSheet).toBe(true);
+    await app.locator("#mapPanelHandle").click();
     await expect(sheet).toHaveAttribute("data-sheet-state", "half");
     await expect.poll(clearOfSheet).toBe(true);
 

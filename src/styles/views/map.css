@@ -2132,6 +2132,29 @@ body[data-theme="dark"] .map-hour > span {
       opacity: 1;
     }
   }
+  .map-card {
+    --map-ctrl-top: 166px;
+  }
+  .map-layer-row {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-3) transparent;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+  .map-layer-row::-webkit-scrollbar {
+    display: block;
+    height: 6px;
+  }
+  .map-layer-row::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--text-3);
+  }
+  .map-layer {
+    scroll-snap-align: start;
+  }
+  .map-layer-fade {
+    display: none; /* the scrollbars indicate overflow without covering labels */
+  }
   .map-layer-switcher {
     right: 22px;
     left: 22px;
@@ -2171,7 +2194,7 @@ body[data-theme="dark"] .map-hour > span {
     backdrop-filter: none;
     overflow: hidden;
     overscroll-behavior: contain;
-    translate: 0 calc(84vh - 30vh); /* half state is the default */
+    translate: 0 calc(84vh - 88px); /* compact until the visitor opens it */
     transition: translate 0.32s var(--ease);
   }
   .map-weather-panel.is-dragging {
@@ -2205,8 +2228,19 @@ body[data-theme="dark"] .map-hour > span {
   .map-sheet-handle {
     display: flex;
     flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 44px;
     z-index: 1;
     background: inherit;
+  }
+  .map-sheet-grip {
+    align-self: center;
+  }
+  .map-panel-peek {
+    margin-top: 8px;
+    text-align: start;
   }
   .map-weather-panel[data-sheet-state="collapsed"] .map-panel-peek {
     display: flex;
@@ -2263,7 +2297,7 @@ body[data-theme="dark"] .map-hour > span {
   .map-card {
     padding: 8px;
     /* map controls: 18px top inset + the switcher's now two-row height */
-    --map-ctrl-top: 132px;
+    --map-ctrl-top: 152px;
     --map-ctrl-left: 6px;
   }
   .map-layer-switcher {
@@ -2622,6 +2656,7 @@ body.map-expanded .map-show-panel {
   body.map-expanded {
     --mx-edge: 12px;
     --mx-gap: 8px;
+    --mx-pill-h: 132px; /* room for the rows’ visible scrollbars */
   }
   body.map-expanded .map-exit-expand {
     padding: 0 12px;

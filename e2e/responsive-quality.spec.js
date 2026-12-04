@@ -283,6 +283,7 @@ test.describe("touch targets on phone and tablet layouts", () => {
   test("the map panel's three buttons have 44px targets that never overlap", async ({ page }) => {
     await boot(page, { width: 375 });
     await go(page, "map");
+    await page.locator("#mapPanelHandle").click();
     await expect(page.locator("#mapPanelClose")).toBeVisible({ timeout: 20000 });
     const areas = await page.evaluate(() =>
       ["#mapFavoriteBtn", "#mapPanelShare", "#mapPanelClose"].map((s) => {
