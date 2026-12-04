@@ -11,7 +11,7 @@
 import { state } from "../core/state.js";
 import { $, $$, esc } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { findLocations, LOCATIONS } from "../data/locations.js";
+import { findLocations, LOCATIONS, normalize } from "../data/locations.js";
 import { maptilerGeocode, geocode } from "../services/geocoding-api.js";
 import {
   locVisual,
@@ -70,11 +70,14 @@ function rankedResults(query, curated, remote = []) {
 
 function openSearchPanel() {
   $("#searchPanel").hidden = false;
-  $("#searchCombo").setAttribute("aria-expanded", "true");
+  $("#searchInput").setAttribute("aria-expanded", "true");
 }
 function closeSearchPanel() {
+  clearTimeout(geoTimer);
+  searchAbort?.abort();
+  searchAbort = null;
   $("#searchPanel").hidden = true;
-  $("#searchCombo").setAttribute("aria-expanded", "false");
+  $("#searchInput").setAttribute("aria-expanded", "false");
   $("#searchInput").removeAttribute("aria-activedescendant");
   searchIndex = -1;
   cancelThumbHydration(); /* nothing left on screen for a debounced fetch to land on */
@@ -173,33 +176,76 @@ function optionVisualHtml(loc) {
     </span>`;
 }
 
-function optionHtml(loc, i) {
+function locationSubtitle(loc) {
+  if (loc.kind === "country") return locRegion(loc);
+  return (
+    [locRegion(loc), locCountry(loc)].filter(Boolean).join(", ") +
+    (loc.landmark ? ` · ${localText(loc.landmark)}` : "")
+  );
+}
+
+function searchSubtitles(results) {
+  const bases = results.map(locationSubtitle);
+  const labelKey = (loc, text) => normalize(`${locName(loc)}|${text}|${locKindLabel(loc)}`);
+  const count = (labels) => {
+    const matches = new Map();
+    results.forEach((loc, i) => {
+      const key = labelKey(loc, labels[i]);
+      matches.set(key, (matches.get(key) || 0) + 1);
+    });
+    return matches;
+  };
+  const repeats = count(bases);
+  const labels = bases.map((base, i) => {
+    const loc = results[i];
+    if (repeats.get(labelKey(loc, base)) < 2) return base;
+    const seen = new Set([locName(loc), locRegion(loc), locCountry(loc)].map(normalize));
+    const details = [localText(loc.department), localText(loc.municipality), loc.postalCode]
+      .filter(Boolean)
+      .filter((text) => {
+        const key = normalize(text);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    return [...details, base].filter(Boolean).join(" · ");
+  });
+  const remaining = count(labels);
+  return labels.map((label, i) => {
+    const loc = results[i];
+    if (
+      remaining.get(labelKey(loc, label)) < 2 ||
+      !Number.isFinite(loc.lat) ||
+      !Number.isFinite(loc.lon)
+    )
+      return label;
+    return [label, `${loc.lat.toFixed(5)}°, ${loc.lon.toFixed(5)}°`].filter(Boolean).join(" · ");
+  });
+}
+
+function optionHtml(loc, i, subtitle = locationSubtitle(loc)) {
   return `
     <li role="option" id="sr-${i}" aria-selected="${i === searchIndex}">
-      <button class="search-item" data-i="${i}" tabindex="-1">
+      <span class="search-item" data-i="${i}">
         ${optionVisualHtml(loc)}
         <span>
           <span class="si-name">${esc(locName(loc))} ${loc.kind !== "country" ? flagsHtml(loc, "small") : ""}</span><br>
-          <span class="si-sub">${
-            loc.kind === "country"
-              ? esc(locRegion(loc))
-              : `${esc(locRegion(loc))}${locRegion(loc) ? ", " : ""}${esc(locCountry(loc))}${loc.landmark ? ` · ${esc(localText(loc.landmark))}` : ""}`
-          }</span>
+          <span class="si-sub">${esc(subtitle)}</span>
         </span>
         <span class="si-kind">${locKindLabel(loc)}</span>
-      </button>
+      </span>
     </li>`;
 }
 
 /* The "More results" row: the last option, reachable by arrow key like any
-   other, and a plain button for a tap. */
+   other, or activated by tapping the option. */
 function moreHtml(i, hidden) {
   const label = esc(t("searchMore").replace("{n}", hidden));
   return `
     <li role="option" id="sr-${i}" aria-selected="${i === searchIndex}">
-      <button type="button" class="search-item search-more" data-i="${i}" tabindex="-1">
+      <span class="search-item search-more" data-i="${i}">
         <span class="si-name">${label}</span>
-      </button>
+      </span>
     </li>`;
 }
 
@@ -269,7 +315,10 @@ function paintResults(active = -1) {
   const shown = showAll ? searchResults : searchResults.slice(0, VISIBLE_RESULTS);
   const hidden = searchResults.length - shown.length;
   const ul = $("#searchResults");
-  ul.innerHTML = shown.map(optionHtml).join("") + (hidden ? moreHtml(shown.length, hidden) : "");
+  const labels = searchSubtitles(searchResults);
+  ul.innerHTML =
+    shown.map((loc, i) => optionHtml(loc, i, labels[i])).join("") +
+    (hidden ? moreHtml(shown.length, hidden) : "");
   bindOptionClicks(ul);
   scheduleThumbHydration();
   announce(t("searchCount").replace("{n}", shown.length));
@@ -342,6 +391,7 @@ function showSuggestions() {
   searchResults = sections.flatMap((section) => section.items);
   searchIndex = -1;
   $("#searchInput").removeAttribute("aria-activedescendant");
+  const labels = searchSubtitles(searchResults);
   let n = 0;
   /* a group inside the listbox, so a screen reader hears "Recent, group"
      before the options it holds, and the options keep one running index for
@@ -352,7 +402,7 @@ function showSuggestions() {
     <li role="presentation" class="search-group">
       <ul role="group" aria-labelledby="sg-${section.id}">
         <li role="presentation" class="search-group-label" id="sg-${section.id}">${t(SUGGESTION_LABELS[section.id])}</li>
-        ${section.items.map((loc) => optionHtml(loc, n++)).join("")}
+        ${section.items.map((loc) => optionHtml(loc, n, labels[n++])).join("")}
       </ul>
     </li>`,
     )
@@ -379,7 +429,7 @@ function pickSearchResult(i) {
   /* full place name in the input so the chosen result is unambiguous */
   $("#searchInput").value =
     loc.fullName || [locName(loc), locRegion(loc), locCountry(loc)].filter(Boolean).join(", ");
-  closeMobileSearch();
+  closeMobileSearch({ focusTrigger: true });
   selectLocation(loc); /* fitBounds/flyTo + marker/popup + weather handled downstream */
   switchView("home");
 }
@@ -425,8 +475,9 @@ function onSearchInput() {
   setStatus("loading");
 
   geoTimer = setTimeout(async () => {
-    searchAbort = new AbortController();
-    const signal = searchAbort.signal;
+    const controller = new AbortController();
+    searchAbort = controller;
+    const signal = controller.signal;
     const isCurrent = () => !signal.aborted && $("#searchInput").value.trim() === q;
     try {
       const remote = await maptilerGeocode(q, signal);
@@ -456,20 +507,21 @@ function onSearchInput() {
         }
       }
     } finally {
-      searchAbort = null;
+      if (searchAbort === controller) searchAbort = null;
     }
   }, 300);
 }
 
 function onSearchKey(e) {
   const max = optionCount() - 1;
+  if ($("#searchPanel").hidden && !isMobileSearchOpen()) return;
   if (e.key === "ArrowDown") {
     e.preventDefault();
     searchIndex = Math.min(max, searchIndex + 1);
     highlightSearch();
   } else if (e.key === "ArrowUp") {
     e.preventDefault();
-    searchIndex = Math.max(0, searchIndex - 1);
+    searchIndex = max < 0 ? -1 : Math.max(0, searchIndex - 1);
     highlightSearch();
   } else if (e.key === "Enter") {
     e.preventDefault();
@@ -495,10 +547,8 @@ function highlightSearch() {
   );
   const active = $(`#sr-${searchIndex} .search-item`);
   if (active) active.scrollIntoView({ block: "nearest" });
-  $("#searchInput").setAttribute(
-    "aria-activedescendant",
-    searchIndex >= 0 ? `sr-${searchIndex}` : "",
-  );
+  if (active) $("#searchInput").setAttribute("aria-activedescendant", `sr-${searchIndex}`);
+  else $("#searchInput").removeAttribute("aria-activedescendant");
 }
 
 export function bindSearchEvents() {

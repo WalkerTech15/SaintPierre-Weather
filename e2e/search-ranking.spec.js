@@ -432,7 +432,7 @@ test.describe("keyboard and the 'More results' option", () => {
     await expect(rows(page).nth(1)).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("Escape");
     await expect(page.locator("#searchPanel")).toBeHidden();
-    await expect(page.locator("#searchCombo")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#searchInput")).toHaveAttribute("aria-expanded", "false");
   });
 
   test("the highlighted row is visible without relying on colour", async ({ page }) => {
@@ -526,6 +526,36 @@ test.describe("representative places", () => {
     await expect(rows(page).first()).toContainText("France");
     await page.keyboard.press("Enter");
     await expect(page.locator("#heroCityName")).toHaveText("Tarbes");
+  });
+
+  test("Tarbes suggestions are distinct and selectable through one accessible combobox", async ({
+    page,
+  }) => {
+    const duplicate = feature(
+      "place.tb-copy",
+      "Tarbes",
+      "municipality",
+      ["county:Hautes Pyrenees", "region:Occitania", "country:France"],
+      [0.0784, 43.2334],
+      "fr",
+    );
+    await start(page, { table: { ...FEATURES, tarbes: [...OTHERS.tarbes, duplicate] } });
+    await search(page, "Tarbes");
+    const input = page.getByRole("combobox", { name: /Rechercher/i });
+    await expect(input).toHaveAttribute("aria-controls", "searchResults");
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+    await expect(rows(page)).toHaveCount(2);
+    await expect(rows(page).first()).toContainText("Hautes Pyrenees");
+    await expect(rows(page).nth(1)).toContainText("Lozère");
+    await expect(page.locator("#searchResults [role=option] button")).toHaveCount(0);
+    await input.press("ArrowDown");
+    await expect(input).toHaveAttribute("aria-activedescendant", "sr-1");
+    await expect(rows(page).nth(1)).toHaveAttribute("aria-selected", "true");
+    await input.press("Enter");
+    await expect(page.locator("#heroCityName")).toHaveText("Tarbes");
+    await expect(page).toHaveURL(/sel=44\.5%2C3\.5/i);
+    await expect(input).not.toHaveAttribute("aria-activedescendant", /.+/);
+    await expect(input).toHaveAttribute("aria-expanded", "false");
   });
 
   test("a country — France, with its flag", async ({ page }) => {

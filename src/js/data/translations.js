@@ -542,7 +542,8 @@ export const I18N = {
     srcMapillary: "Street-level photos of small places (CC BY-SA), credited on each image.",
     compareSource: "Weather and air quality: {provider}.",
     srcNote: "Data may be subject to slight variations.",
-    contactNote: "Saint-Pierre Weather is a student project built for school. It has no support address.",
+    contactNote:
+      "Saint-Pierre Weather is a student project built for school. It has no support address.",
     helpTitle: "Help centre",
     helpSub: "Find the main features of Saint-Pierre Weather and how to use them.",
     helpSearchT: "Search for a place",
@@ -676,7 +677,7 @@ export const I18N = {
     skipToContent: "Aller au contenu",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
-    searchPlaceholder: "Rechercher une ville, une région ou un pays…",
+    searchPlaceholder: "Rechercher un lieu…",
     searchAria: "Rechercher un lieu",
     mobileSearchBtn: "Rechercher un lieu",
     searchNoResult:
@@ -1212,7 +1213,8 @@ export const I18N = {
     contactNote:
       "Saint-Pierre Weather est un projet scolaire réalisé par un élève. Il n'a pas d'adresse de contact.",
     helpTitle: "Aide",
-    helpSub: "Retrouvez les principales fonctionnalités de Saint-Pierre Weather et leur utilisation.",
+    helpSub:
+      "Retrouvez les principales fonctionnalités de Saint-Pierre Weather et leur utilisation.",
     helpSearchT: "Rechercher un lieu",
     helpSearchX:
       "Utilisez la barre de recherche pour trouver une ville, un village, une région, un État, une province ou un pays.",

@@ -39,7 +39,7 @@ test.describe("the menu before you type", () => {
     await openHome(page);
     await input(page).focus();
     await expect(panel(page)).toBeVisible();
-    await expect(page.locator("#searchCombo")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#searchInput")).toHaveAttribute("aria-expanded", "true");
     await expect(groupLabels(page).first()).toHaveText("Lieux populaires");
     expect(await options(page).count()).toBeGreaterThan(2);
 
@@ -204,7 +204,7 @@ test.describe("keyboard access", () => {
     await expect(panel(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(panel(page)).toBeHidden();
-    await expect(page.locator("#searchCombo")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#searchInput")).toHaveAttribute("aria-expanded", "false");
     await expect(input(page)).not.toBeFocused();
   });
 

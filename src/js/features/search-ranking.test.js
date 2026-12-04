@@ -300,6 +300,54 @@ describe("mergeSearchResults — one entry per real place", () => {
     );
   });
 
+  it("merges near-identical French records but preserves nearby places with different context", () => {
+    const [city, copy, other, sameDepartment] = remote([
+      feature(
+        "Tarbes",
+        "municipality",
+        ["county:Hautes-Pyrénées", "country:France"],
+        [0.0781, 43.2329],
+        "fr",
+      ),
+      feature(
+        "Tarbes",
+        "municipality",
+        ["county:Hautes-Pyrénées", "country:France"],
+        [0.0784, 43.2332],
+        "fr",
+      ),
+      feature(
+        "Tarbes",
+        "municipality",
+        ["county:Lozère", "country:France"],
+        [0.0784, 43.2332],
+        "fr",
+      ),
+      feature(
+        "Tarbes",
+        "municipality",
+        ["county:Hautes-Pyrénées", "country:France"],
+        [0.0984, 43.2332],
+        "fr",
+      ),
+    ]);
+    expect(city.department.fr).toBe("Hautes-Pyrénées");
+    expect(matchStrength("Tarbes Lozère", other)).toBe(MATCH.QUALIFIED);
+    expect(mergeSearchResults([], [city, copy, other, sameDepartment])).toEqual([
+      city,
+      other,
+      sameDepartment,
+    ]);
+  });
+
+  it("does not merge a French municipality with a nearby point of interest of the same name", () => {
+    const [city, poi] = remote([
+      feature("Tarbes", "municipality", ["country:France"], [0.0781, 43.2329], "fr"),
+      feature("Tarbes", "poi", ["country:France"], [0.0781, 43.2329], "fr"),
+    ]);
+    expect(isSamePlace(city, poi)).toBe(false);
+  });
+
   it("merges a curated state or country with the provider's centroid, hundreds of km away", () => {
     const [curatedTexas] = findLocations("texas", "en");
     const [providerTexas] = remote([

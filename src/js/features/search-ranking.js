@@ -48,6 +48,7 @@ const NEAR_USER_KM = 100;
    coordinates: a country's point is its capital in one and its centroid in the
    other. */
 const SAME_PLACE_KM = { local: 25, admin: 500 };
+const FRENCH_CODES = new Set("FR GP MQ GF RE YT BL MF PM WF PF NC TF".split(" "));
 
 /* "  Paris,  FRANCE " → "paris france" */
 function words(value) {
@@ -69,7 +70,15 @@ function nameWords(loc) {
 
 /* What a qualifier such as "texas" or "france" may legitimately match. */
 function areaWords(loc) {
-  const text = [...variants(loc.region), ...variants(loc.country), loc.cc, loc.regionCode];
+  const text = [
+    ...variants(loc.region),
+    ...variants(loc.country),
+    ...variants(loc.department),
+    ...variants(loc.municipality),
+    loc.postalCode,
+    loc.cc,
+    loc.regionCode,
+  ];
   return new Set(text.flatMap((value) => words(value).split(" ")).filter(Boolean));
 }
 
@@ -117,7 +126,9 @@ export function isMajorCity(loc) {
    state or country is an area whose two representative points can be
    hundreds of km apart. */
 function kindClass(loc) {
-  return CITY_KINDS.has(loc.kind) || SPOT_KINDS.has(loc.kind) ? "local" : "admin";
+  if (isCountryKind(loc)) return "country";
+  if (SPOT_KINDS.has(loc.kind)) return loc.kind;
+  return CITY_KINDS.has(loc.kind) ? "local" : "admin";
 }
 
 /* Two results for one real place: same name, same country, same kind of
@@ -126,14 +137,34 @@ function kindClass(loc) {
    spelled twice, and a curated state's "United States" is a country the
    provider has no region for at all. */
 export function isSamePlace(a, b) {
-  if (a.cc !== b.cc || kindClass(a) !== kindClass(b)) return false;
+  const type = kindClass(a);
+  if (a.cc !== b.cc || type !== kindClass(b)) return false;
+  if (a.id && a.id === b.id) return true;
   /* A country is one place per ISO code, however far apart the two providers
      put its point (Canada's capital and its centroid are ~1,900 km apart). */
   if (isCountryKind(a) && isCountryKind(b) && a.cc) return true;
   const known = new Set(nameWords(a));
   if (!nameWords(b).some((name) => known.has(name))) return false;
   const km = distanceKm(a.lat, a.lon, b.lat, b.lon);
-  return km === null || km <= SAME_PLACE_KM[kindClass(a)];
+  if (SPOT_KINDS.has(a.kind)) return km !== null && km <= 0.1;
+  if (type === "local" && a.dynamic && b.dynamic && FRENCH_CODES.has(a.cc)) {
+    /* A provider can return several French localities with the same name.
+       Merge only near-identical points with no contradictory context. */
+    const compatible = (field) => {
+      const first = variants(a[field]).map(words).filter(Boolean);
+      const second = variants(b[field]).map(words).filter(Boolean);
+      return !first.length || !second.length || first.some((value) => second.includes(value));
+    };
+    if (!["region", "department", "municipality", "postalCode"].every(compatible)) return false;
+    if (
+      a.placeType &&
+      b.placeType &&
+      MUNICIPAL_TYPES.has(a.placeType) !== MUNICIPAL_TYPES.has(b.placeType)
+    )
+      return false;
+    return km !== null && km <= 0.35;
+  }
+  return km === null || km <= (SAME_PLACE_KM[type] ?? SAME_PLACE_KM.admin);
 }
 
 /**

@@ -45,6 +45,8 @@ export async function geocode(query) {
       name: { en: r.name, fr: r.name },
       /* a country has no region above it, exactly as the curated ones */
       region: isCountry ? { en: "", fr: "" } : { en: r.admin1 || "", fr: r.admin1 || "" },
+      department: isCountry ? null : { en: r.admin2 || "", fr: r.admin2 || "" },
+      municipality: isCountry ? null : { en: r.admin4 || "", fr: r.admin4 || "" },
       country: {
         en: r.country || (isCountry ? r.name : ""),
         fr: r.country || (isCountry ? r.name : ""),
@@ -145,6 +147,10 @@ function featureToLoc(f) {
     return c ? localizedText(c) : null;
   };
   const region = pick("region") || pick("subregion") || pick("county") || EMPTY_TEXT;
+  const department = pick("county") || pick("subregion");
+  const municipality = pick("municipality") || pick("joint_municipality");
+  const postalCode = (pick("postal_code") || pick("postcode"))?.en || f.properties?.postal_code;
+
   const countryCtx = pick("country");
   const country = countryCtx || (map.kind === "country" ? localizedText(f) : EMPTY_TEXT);
   const fallbackName = f.text || (f.place_name || "").split(",")[0];
@@ -175,6 +181,9 @@ function featureToLoc(f) {
     geometry,
     fullName: f[`place_name_${state.lang}`] || f.place_name || name.en || name.fr,
     placeType: primary,
+    department,
+    municipality,
+    postalCode: typeof postalCode === "string" ? postalCode.trim() : "",
     _zoom: map.zoom,
     regionCode,
   };

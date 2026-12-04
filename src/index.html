@@ -67,14 +67,7 @@
         <div class="topnav-center">
           <!-- Search -->
           <div class="search-wrap" id="searchWrap">
-            <div
-              class="search-bar"
-              role="combobox"
-              aria-expanded="false"
-              aria-haspopup="listbox"
-              aria-owns="searchResults"
-              id="searchCombo"
-            >
+            <div class="search-bar" id="searchCombo">
               <svg
                 class="search-ico"
                 viewBox="0 0 24 24"
@@ -90,8 +83,11 @@
                 <path d="m20 20-3.5-3.5" />
               </svg>
               <input
-                type="search"
+                type="text"
                 id="searchInput"
+                role="combobox"
+                aria-expanded="false"
+                aria-haspopup="listbox"
                 autocomplete="off"
                 spellcheck="false"
                 placeholder="Search a city, region, or country…"

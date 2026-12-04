@@ -109,9 +109,10 @@ body[data-theme="dark"] .search-kbd {
   padding: 10px 12px;
   border-radius: 14px;
   text-align: left;
+  cursor: pointer;
   transition: background 0.15s;
 }
-/* aria-selected sits on the <li role="option">, not on the button inside it, so
+/* aria-selected sits on the <li role="option">, not on the visual row inside it, so
    the keyboard-highlighted row has to be matched through its parent — matching
    the button itself never fired, and arrowing through results showed nothing. */
 .search-item:hover,
