@@ -2728,7 +2728,7 @@ test.describe("map layer switcher: official alerts", () => {
     await expect(panel(page)).not.toContainText("Aucune alerte officielle en cours");
     await expect(panel(page)).not.toContainText(/tornade/i);
     /* no pointless request is made for a place the NWS does not cover */
-    expect(requests.some((u) => u.includes("api.weather.gov"))).toBe(false);
+    expect(requests.some((u) => new URL(u).hostname === "api.weather.gov")).toBe(false);
   });
 
   test("shows an active tornado warning with every fact the authority published", async ({
@@ -2948,7 +2948,7 @@ test.describe("map layer switcher: official alerts", () => {
     await selectUnitedStates(page);
     await alertsBtn(page).click();
     await expect(panel(page).locator(".map-alert")).toHaveCount(1, { timeout: 20000 });
-    const nws = urls.filter((u) => u.includes("api.weather.gov"));
+    const nws = urls.filter((u) => new URL(u).hostname === "api.weather.gov");
     expect(nws.length).toBeGreaterThan(0);
     for (const url of nws) {
       expect(new URL(url).searchParams.get("point")).toBeTruthy();

@@ -343,7 +343,7 @@ function metricFoot(key, c, wx) {
   const m = METRICS.find((x) => x.key === key);
   return m ? m.foot(c, wx) : "";
 }
-const stripHtml = (s) => String(s).replace(/<[^>]*>/g, "");
+const stripHtml = (s) => String(s).replace(/<[^>]*>|[<>]/g, "");
 
 export function renderGroupedMetrics() {
   const el = $("#metricsGridDetailed");

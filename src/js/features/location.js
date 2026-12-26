@@ -44,7 +44,20 @@ export const locationSelectionVersion = () => selectionToken;
    so a quick run of clicks downloads one forecast, not one per click. */
 let selectionController = null;
 
-export async function selectLocation(loc) {
+/* Device fixes have their own entry point: only manually chosen places
+   may be remembered automatically. Keep an explicit persistence boundary
+   rather than relying solely on the coordinate-derived ID. */
+export function selectLocation(loc) {
+  const result = selectLocationInMemory(loc);
+  if (!isDeviceLocation(loc)) setJSON(KEYS.lastLocation, loc);
+  return result;
+}
+
+export function selectDeviceLocation(loc) {
+  return selectLocationInMemory(loc);
+}
+
+async function selectLocationInMemory(loc) {
   const token = ++selectionToken;
   const isStale = () => token !== selectionToken;
 
@@ -62,7 +75,6 @@ export async function selectLocation(loc) {
   state.loc = loc;
   bumpPhotoToken(); /* invalidate any in-flight photo swap from the previous place */
   resetMapSheet(); /* a genuinely new selection re-peeks at "half", not wherever the last one was left */
-  if (!isDeviceLocation(loc)) setJSON(KEYS.lastLocation, loc);
   recordRecent(loc); /* no-op unless the user opted in — see recent-locations.js */
   renderHeroSkeleton();
   /* the previous city's hazards must not hang over the one now loading */

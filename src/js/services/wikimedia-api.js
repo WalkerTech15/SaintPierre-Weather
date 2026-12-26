@@ -36,7 +36,7 @@ function isOpenLicense(shortName) {
 
 function stripHtml(value) {
   return String(value || "")
-    .replace(/<[^>]+>/g, "")
+    .replace(/<[^>]*>|[<>]/g, "")
     .trim();
 }
 

@@ -93,6 +93,19 @@ describe("wikimediaGeosearch — coordinate-based lookup", () => {
     });
   });
 
+  it("returns plain metadata even when stripping nested or malformed tag fragments", async () => {
+    const page = commonsPage();
+    const meta = page.imageinfo[0].extmetadata;
+    meta.Artist.value = "<a>Jane Doe</a><scr<em>ipt>";
+    meta.ImageDescription.value = "View <broken <b>tower</b> > at dusk";
+    meta.Categories = { value: "<i>Landmarks</i><unfinished" };
+    stubFetch(() => jsonResponse(200, commonsResponse([page])));
+    const [photo] = await wikimediaGeosearch(48.8584, 2.2945);
+    expect(photo.photographer).toContain("Jane Doe");
+    expect(photo.alt).toContain("tower");
+    expect([photo.photographer, photo.alt, photo.categories].join(" ")).not.toMatch(/[<>]/);
+  });
+
   it("resolves to an empty array for non-finite coordinates, without calling fetch", async () => {
     const calls = stubFetch(() => jsonResponse(200, commonsResponse([])));
     await expect(wikimediaGeosearch(NaN, 2.29)).resolves.toEqual([]);

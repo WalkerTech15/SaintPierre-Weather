@@ -190,7 +190,8 @@ test.describe("Humidity reads the place's own hourly forecast", () => {
   }) => {
     const forecastRequests = [];
     page.on("request", (request) => {
-      if (request.url().includes("api.open-meteo.com")) forecastRequests.push(request.url());
+      if (new URL(request.url()).hostname === "api.open-meteo.com")
+        forecastRequests.push(request.url());
     });
     await openMap(page, { weatherKind: "humidityRamp" });
     await chooseLayer(page, "humidity");

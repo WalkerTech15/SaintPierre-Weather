@@ -1363,7 +1363,9 @@ describe("fetchBestPhoto — fallback order", () => {
     expect(photo.src).toContain(GOOGLE_PHOTO_ID);
     /* Nothing below Google is even asked once it has answered. */
     expect(calls.some((c) => c.url.includes(PROXY_PATH))).toBe(false);
-    expect(calls.some((c) => c.url.includes("commons.wikimedia.org"))).toBe(false);
+    expect(
+      calls.some((c) => new URL(c.url, "http://local").hostname === "commons.wikimedia.org"),
+    ).toBe(false);
   });
 
   it("falls through to a coordinate-verified Commons geosearch when Google has nothing", async () => {
@@ -2054,7 +2056,9 @@ describe("stale selections stop the chain", () => {
     });
     const photo = await fetchBestPhoto(town(), { isStale: () => stale });
     expect(photo).toBeNull();
-    expect(calls.some((c) => c.url.includes("commons.wikimedia.org"))).toBe(false);
+    expect(
+      calls.some((c) => new URL(c.url, "http://local").hostname === "commons.wikimedia.org"),
+    ).toBe(false);
     expect(calls.some((c) => c.url.includes(MAPILLARY_PATH))).toBe(false);
     expect(calls.some((c) => c.url.includes(PROXY_PATH))).toBe(false);
   });
