@@ -12,6 +12,7 @@
    browser: no key, nothing to proxy, nothing to hide server-side. */
 
 import { FETCH_TIMEOUT_MS } from "../core/config.js";
+import { stripMarkup } from "../core/plain-text.js";
 
 const ENDPOINT = "https://commons.wikimedia.org/w/api.php";
 const THUMB_WIDTH = 1280;
@@ -35,9 +36,7 @@ function isOpenLicense(shortName) {
 }
 
 function stripHtml(value) {
-  return String(value || "")
-    .replace(/<[^>]*>|[<>]/g, "")
-    .trim();
+  return stripMarkup(value || "").trim();
 }
 
 /* Re-projects one Commons `imageinfo` page onto the same {src, sizes,
