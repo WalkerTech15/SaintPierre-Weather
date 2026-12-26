@@ -2464,16 +2464,33 @@ test.describe("map layer switcher: Air Quality", () => {
     page,
   }) => {
     await openMap(page);
-    /* two different readings, keyed by which place's request is in flight */
-    let hits = 0;
+    /* Key the fixture to actual coordinates, never the order in which the
+       browser happens to start network requests. Hold Paris until the new
+       place has rendered so this really exercises the stale-response guard. */
+    const paris = LOCATIONS.find((loc) => loc.id === "paris");
+    const vietnam = LOCATIONS.find((loc) => loc.id === "vietnam");
+    let parisStarted = false;
+    let vietnamStarted = false;
+    let releaseParis;
+    const parisResponse = new Promise((resolve) => {
+      releaseParis = resolve;
+    });
     await page.route("**://air-quality-api.open-meteo.com/**", async (route, request) => {
       const url = new URL(request.url());
       if (!(url.searchParams.get("current") || "").includes("pm10")) {
         return route.fulfill(json({ current: { european_aqi: 31 } }));
       }
-      hits++;
-      const first = hits === 1;
-      if (first) await new Promise((resolve) => setTimeout(resolve, 500)); /* Paris is slow */
+      const lat = Number(url.searchParams.get("latitude"));
+      const lon = Number(url.searchParams.get("longitude"));
+      const at = (loc) => Math.abs(lat - loc.lat) < 0.0001 && Math.abs(lon - loc.lon) < 0.0001;
+      const first = at(paris);
+      if (first) {
+        parisStarted = true;
+        await parisResponse;
+      } else {
+        vietnamStarted = at(vietnam);
+        expect(vietnamStarted).toBe(true);
+      }
       return route.fulfill(
         json({
           current: {
@@ -2495,11 +2512,16 @@ test.describe("map layer switcher: Air Quality", () => {
     });
 
     await aqiBtn(page).click();
-    /* leave Paris's slow request in flight, then switch place immediately */
-    const card = page.locator("#exploreCarousel .explore-open").nth(1);
-    await card.evaluate((button) => button.click());
-    await expect(panel(page).locator(".map-aqi-value")).toHaveText("90", { timeout: 20000 });
-    /* Paris's late, superseded answer must never land afterwards */
+    try {
+      await expect.poll(() => parisStarted, { timeout: 20000 }).toBe(true);
+      const card = page.locator('#exploreCarousel .explore-card[data-loc="vietnam"] .explore-open');
+      await card.evaluate((button) => button.click());
+      await expect.poll(() => vietnamStarted).toBe(true);
+      await expect(panel(page).locator(".map-aqi-value")).toHaveText("90", { timeout: 20000 });
+    } finally {
+      releaseParis();
+    }
+    /* Paris's late, superseded answer must never land afterwards. */
     await page.waitForTimeout(700);
     await expect(panel(page).locator(".map-aqi-value")).toHaveText("90");
   });
