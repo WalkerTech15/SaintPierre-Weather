@@ -109,7 +109,9 @@ describe("Vietnamese dictionary", () => {
        byte sequence, not as plain ASCII, so this also guards against a lossy
        save/read round trip. */
     for (const key of ["navHome", "navMap", "navForecast", "navFavorites", "setLang", "humidity"]) {
-      expect(I18N.vi[key], key).toMatch(/[à-ỹÀ-Ỹ]/);
+      expect(I18N.vi[key], key).toMatch(
+        /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/iu,
+      );
     }
     expect(I18N.vi.navHome).toBe("Trang chủ");
     expect(I18N.vi.setLang).toBe("Ngôn ngữ");

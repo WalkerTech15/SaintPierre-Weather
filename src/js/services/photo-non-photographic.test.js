@@ -98,7 +98,7 @@ function stubCommons({ text = [], geo = [] } = {}) {
   globalThis.fetch = vi.fn(async (url) => {
     const u = String(url);
     const ok = (body) => ({ ok: true, status: 200, json: async () => body });
-    if (u.includes("commons.wikimedia.org")) {
+    if (new URL(u, "http://local").hostname === "commons.wikimedia.org") {
       const generator = new URL(u).searchParams.get("generator");
       return ok({ query: { pages: generator === "geosearch" ? geo : text } });
     }
@@ -306,7 +306,8 @@ describe("the four outcomes, told apart", () => {
             },
           ],
         });
-      if (u.includes("commons.wikimedia.org")) return ok({ query: { pages: [] } });
+      if (new URL(u, "http://local").hostname === "commons.wikimedia.org")
+        return ok({ query: { pages: [] } });
       if (u.includes("api/places")) return ok({ places: [] });
       return ok({ images: [] });
     });

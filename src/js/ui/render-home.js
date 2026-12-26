@@ -2,6 +2,7 @@
    strip, home chart, insights, compact hourly strip, explore carousel. */
 import { state } from "../core/state.js";
 import { $, $$, esc } from "../core/dom.js";
+import { stripMarkup } from "../core/plain-text.js";
 import { t } from "../core/i18n.js";
 import {
   fmtTemp,
@@ -343,7 +344,7 @@ function metricFoot(key, c, wx) {
   const m = METRICS.find((x) => x.key === key);
   return m ? m.foot(c, wx) : "";
 }
-const stripHtml = (s) => String(s).replace(/<[^>]*>/g, "");
+const stripHtml = (s) => stripMarkup(String(s));
 
 export function renderGroupedMetrics() {
   const el = $("#metricsGridDetailed");

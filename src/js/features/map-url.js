@@ -33,6 +33,9 @@ export function readUrlState() {
 }
 
 function commit(hash, replace) {
+  // A hash edit or Back can update location before its event handler runs.
+  // Never let an old app event or queued camera write overwrite that entry.
+  if (lastSeen !== null && window.location.hash !== lastSeen) return;
   if (hash === window.location.hash) return;
   lastWritten = hash;
   lastSeen = hash;
@@ -75,7 +78,22 @@ export function cancelPendingUrlState() {
  * @param {object} options   { replace, debounceMs }
  */
 export function writeUrlState(appState, { replace = false, debounceMs = 0 } = {}) {
-  const hash = buildAppUrl(appState);
+  // A camera move must not publish a semantic action that is still loading
+  // (e.g. a weather layer). Otherwise replaceState erases the prior history
+  // entry before that action can push its own entry. Still redact coordinates
+  // immediately when the snapshot has withheld a private selection.
+  const cameraOnly = replace && debounceMs > 0;
+  const current = cameraOnly ? readUrlState() : appState;
+  const hash = buildAppUrl(
+    cameraOnly
+      ? {
+          ...current,
+          sel: appState.sel === null ? null : current.sel,
+          center: appState.center,
+          zoom: appState.zoom,
+        }
+      : appState,
+  );
   if (!replace || debounceMs <= 0) {
     /* a semantic change supersedes any queued camera write — the queued hash
        is already folded into the state we are writing now */
@@ -104,6 +122,7 @@ export function writeUrlState(appState, { replace = false, debounceMs = 0 } = {}
  * the hashchange a manual edit produces for a hash we just wrote ourselves.
  */
 export function onUrlChange(handler) {
+  lastSeen = window.location.hash;
   const notify = () => {
     const hash = window.location.hash;
     /* our own write, or the duplicate event for a hash we just handled */

@@ -146,7 +146,7 @@ function stubProviders({ places = [], geo = [], text = [], pexelsList = [], stre
     }
     if (u.includes("api/mapillary")) return street === "fail" ? bad : ok({ images: street });
     if (u.includes("api/pexels")) return pexelsList === "fail" ? bad : ok({ photos: pexelsList });
-    if (u.includes("commons.wikimedia.org")) {
+    if (new URL(u, "http://local").hostname === "commons.wikimedia.org") {
       const generator = new URL(u).searchParams.get("generator");
       return ok({ query: { pages: generator === "geosearch" ? geo : text } });
     }

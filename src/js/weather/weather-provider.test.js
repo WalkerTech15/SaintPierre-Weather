@@ -263,6 +263,12 @@ describe("the school API cannot be reached through the app entry points", () => 
       url.includes("air-quality") ? ok([aqiEntry(1)]) : ok(forecastPayload()),
     );
     await fetchForecast(PARIS);
-    expect(calls.every((u) => u.includes("open-meteo.com"))).toBe(true);
+    expect(
+      calls.every((u) =>
+        ["api.open-meteo.com", "air-quality-api.open-meteo.com"].includes(
+          new URL(u, "http://local").hostname,
+        ),
+      ),
+    ).toBe(true);
   });
 });

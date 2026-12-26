@@ -14,7 +14,7 @@ import { fetchForecast } from "../weather/weather-provider.js";
 import { reverseGeocode } from "../services/geocoding-api.js";
 import { showUserLocation } from "./map.js";
 import { locName, locRegion, locCountry } from "../core/location.js";
-import { selectLocation } from "./location.js";
+import { selectDeviceLocation } from "./location.js";
 import { switchView } from "../ui/navigation.js";
 
 export let geoState = { status: "idle", loc: null, wx: null };
@@ -35,7 +35,7 @@ export async function applyGeoSuccess(lat, lon, info, opts = {}) {
   renderSidePos();
   if (acc != null) showUserLocation(lat, lon, acc); /* Google-style blue dot + accuracy ring */
   if (recenter) {
-    await selectLocation(loc); /* move map, marker/popup, weather, hero — no pin blink */
+    await selectDeviceLocation(loc); /* move map, marker/popup, weather, hero — no pin blink */
     geoState.wx = state.isDemo
       ? null
       : state.wx; /* never present sample readings as local weather */
@@ -140,7 +140,7 @@ export function renderSidePos() {
         ? t("favUnavailable")
         : "…";
     body.onclick = () => {
-      selectLocation(loc);
+      selectDeviceLocation(loc);
       switchView("home");
     };
   } else if (s === "locating") {
