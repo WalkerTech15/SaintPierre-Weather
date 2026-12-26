@@ -587,7 +587,7 @@ export const ES = {
   privacySub: "Una explicación clara de la información que Saint-Pierre Weather usa y almacena.",
   privacyLocalT: "Guardado en este dispositivo",
   privacyLocalX:
-    "Las preferencias de visualización, los favoritos, las opciones de comparación, el último lugar seleccionado manualmente y los avisos de la aplicación se guardan en este navegador. Las búsquedas recientes solo se guardan si activas esa opción. Una ubicación autorizada puede reutilizarse durante 30 minutos mientras siga concedido el permiso; borrar los datos de la aplicación la elimina.",
+    "Las preferencias de visualización, los favoritos, las opciones de comparación, el último lugar seleccionado manualmente y los avisos de la aplicación se guardan en este navegador. Las búsquedas recientes solo se guardan si activas esa opción. Las coordenadas del dispositivo solo se usan durante la sesión de la página y no se guardan en el navegador.",
   privacyLocationT: "Tu ubicación",
   privacyLocationX:
     "La ubicación de tu dispositivo solo se utiliza con tu permiso. Las coordenadas de los lugares seleccionados, las búsquedas y las solicitudes necesarias de mapas, meteorología y fotos pueden enviarse a los proveedores externos indicados en las fuentes de datos de la página Acerca de. Puedes retirar el permiso en los ajustes del navegador.",

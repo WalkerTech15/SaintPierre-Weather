@@ -1626,9 +1626,12 @@ test.describe("explore carousel photos", () => {
     await page.goto("/");
     await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
     await expect(page.locator("#exploreCarousel img.loc-photo-img").first()).toHaveCount(1);
-    expect(requested.some((u) => u.includes("/api/pexels?") || u.includes("api.pexels.com"))).toBe(
-      false,
-    );
+    expect(
+      requested.some((u) => {
+        const url = new URL(u);
+        return url.pathname === "/api/pexels" || url.hostname === "api.pexels.com";
+      }),
+    ).toBe(false);
   });
 });
 
@@ -1810,9 +1813,12 @@ test.describe("photo attribution", () => {
       "src",
       PARIS_REVIEWED.src,
     );
-    expect(requested.some((u) => u.includes("/api/pexels?") || u.includes("api.pexels.com"))).toBe(
-      false,
-    );
+    expect(
+      requested.some((u) => {
+        const url = new URL(u);
+        return url.pathname === "/api/pexels" || url.hostname === "api.pexels.com";
+      }),
+    ).toBe(false);
   });
 });
 

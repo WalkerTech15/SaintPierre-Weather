@@ -577,7 +577,7 @@ export const I18N = {
     privacySub: "A clear explanation of the information Saint-Pierre Weather uses and stores.",
     privacyLocalT: "Stored on this device",
     privacyLocalX:
-      "Display preferences, favorites, comparison choices, the last manually selected place and in-app alert records stay in this browser. Recent searches are saved only if enabled. A permitted device fix is cached for up to 30 minutes of reuse while permission remains granted; clearing app data removes it.",
+      "Display preferences, favorites, comparison choices, the last manually selected place and in-app alert records stay in this browser. Recent searches are saved only if enabled. Device coordinates are used only during the current page session and are not saved to browser storage.",
     privacyLocationT: "Your location",
     privacyLocationX:
       "Device location is used only after you grant browser permission. Coordinates of selected places, search terms and necessary map, weather and photo requests may be sent to external data providers listed under Data sources on the About page. You can revoke device location permission in browser settings.",
@@ -1257,7 +1257,7 @@ export const I18N = {
       "Une explication claire des informations utilisées et enregistrées par Saint-Pierre Weather.",
     privacyLocalT: "Enregistré sur cet appareil",
     privacyLocalX:
-      "Les préférences d’affichage, les favoris, les choix de comparaison, le dernier lieu sélectionné manuellement et les alertes dans l’application restent dans ce navigateur. Les recherches récentes ne sont enregistrées que si vous activez cette option. Une position autorisée peut être réutilisée pendant 30 minutes tant que l’autorisation est accordée ; l’effacement des données la supprime.",
+      "Les préférences d’affichage, les favoris, les choix de comparaison, le dernier lieu sélectionné manuellement et les alertes dans l’application restent dans ce navigateur. Les recherches récentes ne sont enregistrées que si vous activez cette option. Les coordonnées de l’appareil ne sont utilisées que pendant la session de la page et ne sont pas enregistrées dans le navigateur.",
     privacyLocationT: "Votre localisation",
     privacyLocationX:
       "La position de votre appareil est utilisée uniquement après votre autorisation. Les coordonnées des lieux sélectionnés, les termes de recherche et les requêtes nécessaires aux cartes, à la météo et aux photos peuvent être transmis aux fournisseurs externes listés dans les sources de données de la page À propos. Vous pouvez retirer votre autorisation dans le navigateur.",

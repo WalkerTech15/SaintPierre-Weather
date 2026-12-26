@@ -76,7 +76,7 @@ Two design decisions in the code speak directly to this:
 | **Forecast**      | Day carousel, hourly chart (temperature / feels-like / precipitation / wind), precipitation bar chart, sunrise/sunset/UV/air-quality details, and a generated plain-language summary                                                           |
 | **Favourites**    | Add/remove any location, grid or table view, weather for all favourites fetched in **one batched request**, persisted in localStorage                                                                                                          |
 | **Search**        | Searches 33 curated locations instantly, then queries MapTiler (falling back to Open-Meteo) after a 300 ms debounce; full keyboard navigation with ARIA combobox semantics                                                                     |
-| **Geolocation**   | Optional "my location" via the browser API, reverse-geocoded to a place name, cached for 30 minutes                                                                                                                                            |
+| **Geolocation**   | Optional "my location" via the browser API, reverse-geocoded to a place name, kept in memory for the current page session                                                                                                                      |
 | **Settings**      | Temperature unit (°C/°F), wind unit, language, display mode, theme (light/dark/system), data export to JSON, and a full reset                                                                                                                  |
 | **i18n**          | Complete FR/EN dictionaries; switching re-renders live without a reload                                                                                                                                                                        |
 | **Theming**       | Light/dark/system; dark mode redefines the same design tokens rather than duplicating rules                                                                                                                                                    |
@@ -196,15 +196,15 @@ There is no state library. One plain object in `core/state.js` holds everything:
 
 The persistence pattern is **"mutate state, persist, re-render"** — no reactivity, no observers.
 
-| Key                      | Contents                            |
-| ------------------------ | ----------------------------------- |
-| `ws_lang`                | `"fr"` / `"en"`                     |
-| `ws_mode`                | `"simple"` / `"detailed"`           |
-| `ws_unit_t`, `ws_unit_w` | unit choices                        |
-| `ws_theme`               | `"light"` / `"dark"` / `"system"`   |
-| `ws_favs`                | array of location objects           |
-| `ws_lastLoc`             | location to restore on next visit   |
-| `ws_geo`                 | cached geolocation fix (30-min TTL) |
+| Key                      | Contents                                     |
+| ------------------------ | -------------------------------------------- |
+| `ws_lang`                | `"fr"` / `"en"`                              |
+| `ws_mode`                | `"simple"` / `"detailed"`                    |
+| `ws_unit_t`, `ws_unit_w` | unit choices                                 |
+| `ws_theme`               | `"light"` / `"dark"` / `"system"`            |
+| `ws_favs`                | array of location objects                    |
+| `ws_lastLoc`             | location to restore on next visit            |
+| `ws_geo`                 | legacy geolocation cache, cleared at startup |
 
 **A defensive detail worth mentioning:** **[Code]** every read goes through `core/storage.js`, where each one is wrapped in `try/catch`. A single corrupted value — from a partial write, a browser extension, or someone editing devtools — cannot crash startup, and localStorage being unavailable entirely (private mode, quota exceeded) degrades to "preferences don't persist" rather than a blank page.
 
@@ -276,7 +276,7 @@ Supporting choices: `env(safe-area-inset-*)` padding for notched phones; charts 
 
 - No accounts, no server, no analytics, no tracking, no cookies.
 - All data stays in localStorage, and the settings page offers a full reset.
-- Geolocation is opt-in, only ever sent to a geocoder to resolve a place name, and cached for 30 minutes.
+- Geolocation is opt-in, sent to authorized geocoding and weather services to resolve a name and forecast, and kept in memory for the current page session.
 
 **API keys — and how one of them stopped being a problem.** This is worth explaining carefully, because it is the clearest example in the project of a security decision with a real trade-off.
 

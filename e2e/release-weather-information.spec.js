@@ -102,3 +102,29 @@ test("failed popular-place and device forecasts are not shown as real weather", 
     await expect(place).not.toContainText(/\d+\s*°/);
   }
 });
+
+test("granted geolocation refreshes device position without persisting exact coordinates", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 43.233315, longitude: 0.078215, accuracy: 10 });
+  await installMocks(page);
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "ws_geo",
+      JSON.stringify({ lat: 12.34567, lon: 23.45678, at: Date.now() }),
+    );
+  });
+  await page.goto("/");
+  await expect(page.locator("#sidePosWx b")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("ws_geo"))))
+    .toBeNull();
+  await page.locator("#sidePosBtn").click();
+  await expect(page.locator("#heroCityName")).not.toBeEmpty();
+  const saved = await page.evaluate(() => JSON.stringify(Object.values(localStorage)));
+  expect(saved).not.toContain("43.233315");
+  expect(saved).not.toContain("0.078215");
+  expect(saved).not.toContain("12.34567");
+});

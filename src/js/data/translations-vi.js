@@ -573,7 +573,7 @@ export const VI = {
   privacySub: "Giải thích rõ ràng về thông tin mà Saint-Pierre Weather sử dụng và lưu trữ.",
   privacyLocalT: "Lưu trên thiết bị này",
   privacyLocalX:
-    "Tùy chọn hiển thị, địa điểm yêu thích, lựa chọn so sánh, địa điểm được chọn thủ công gần nhất và bản ghi cảnh báo trong ứng dụng được lưu trên trình duyệt này. Tìm kiếm gần đây chỉ được lưu khi bật tùy chọn. Vị trí thiết bị đã được cấp quyền có thể được tái sử dụng trong 30 phút khi quyền vẫn còn hiệu lực; việc xóa dữ liệu ứng dụng sẽ xóa vị trí này.",
+    "Tùy chọn hiển thị, địa điểm yêu thích, lựa chọn so sánh, địa điểm được chọn thủ công gần nhất và bản ghi cảnh báo trong ứng dụng được lưu trên trình duyệt này. Tìm kiếm gần đây chỉ được lưu khi bật tùy chọn. Tọa độ thiết bị chỉ được sử dụng trong phiên trang hiện tại và không được lưu trong bộ nhớ của trình duyệt.",
   privacyLocationT: "Vị trí của bạn",
   privacyLocationX:
     "Vị trí thiết bị chỉ được sử dụng khi bạn cấp quyền. Tọa độ của địa điểm được chọn, từ khóa tìm kiếm và các yêu cầu bản đồ, thời tiết và ảnh cần thiết có thể được gửi tới nhà cung cấp bên ngoài được liệt kê trong Nguồn dữ liệu ở trang Giới thiệu. Bạn có thể thu hồi quyền vị trí trong cài đặt trình duyệt.",

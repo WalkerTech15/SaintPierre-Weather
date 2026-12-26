@@ -66,7 +66,7 @@ test("no request URL contains a Google-shaped key or a private photo API key", a
   expect(requests.length).toBeGreaterThan(0);
   for (const u of requests) {
     expect(u).not.toMatch(/AIza[0-9A-Za-z_-]{35}/);
-    if (!u.includes("api.maptiler.com")) expect(u).not.toMatch(/[?&]key=/);
+    if (new URL(u).hostname !== "api.maptiler.com") expect(u).not.toMatch(/[?&]key=/);
   }
 });
 for (const [name, over] of [

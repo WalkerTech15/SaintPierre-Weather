@@ -1,12 +1,11 @@
 /* "My location" sidebar widget (real browser geolocation).
    States: idle (never asked) → locating → success | denied | unavailable.
    Permission is only requested on an explicit user action, except when the
-   Permissions API says it was already granted. Last fix cached 30 min. */
+   Permissions API says it was already granted. The app keeps the fix in memory only. */
 import { state } from "../core/state.js";
 import { $ } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { getJSON, setJSON, KEYS } from "../core/storage.js";
-import { GEO_FIX_TTL_MS } from "../core/config.js";
+import { setJSON, KEYS } from "../core/storage.js";
 import { coordLocation } from "../core/coord-location.js";
 import { fmtTemp, tempUnit } from "../core/units.js";
 import { weatherIcon } from "../data/icons.js";
@@ -30,11 +29,10 @@ function geoLocFrom(lat, lon, info) {
 }
 
 export async function applyGeoSuccess(lat, lon, info, opts = {}) {
-  const { persist = false, acc = null, recenter = false } = opts;
+  const { acc = null, recenter = false } = opts;
   const loc = geoLocFrom(lat, lon, info);
   geoState = { status: "success", loc, wx: null };
   renderSidePos();
-  if (persist) setJSON(KEYS.geo, { lat, lon, acc, ...info, at: Date.now() });
   if (acc != null) showUserLocation(lat, lon, acc); /* Google-style blue dot + accuracy ring */
   if (recenter) {
     await selectLocation(loc); /* move map, marker/popup, weather, hero — no pin blink */
@@ -53,7 +51,7 @@ export async function applyGeoSuccess(lat, lon, info, opts = {}) {
 }
 
 /* recenter=true (explicit tap): move the map to the fix. recenter=false
-   (silent restore of a granted/cached fix on load): only fill the card + dot. */
+   (silent refresh of an already granted fix on load): only fill the card + dot. */
 function positionOptions(precise) {
   return precise
     ? { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
@@ -85,7 +83,7 @@ export function locateMe(recenter = true) {
       /* coords shown instead */
     }
     if (requestId === locateRequestId)
-      await applyGeoSuccess(lat, lon, info, { persist: true, acc: accuracy, recenter });
+      await applyGeoSuccess(lat, lon, info, { acc: accuracy, recenter });
   };
 
   requestPosition(true)
@@ -106,30 +104,15 @@ export function locateMe(recenter = true) {
 }
 
 export async function initGeo() {
-  // Check current permission before using a previously cached position.
-  // Revoking permission must not silently trigger new requests for that fix.
+  // Scrub legacy precision location data before checking permission.
+  setJSON(KEYS.geo, null);
+  // Only request a fresh fix if the browser currently grants permission.
   let perm = "prompt";
   try {
     perm = (await navigator.permissions.query({ name: "geolocation" })).state;
   } catch {
     /* Permissions API unavailable — treat as "prompt" */
   }
-  const c = getJSON(KEYS.geo, null);
-  const age = Date.now() - c?.at;
-  if (
-    perm === "granted" &&
-    c &&
-    Number.isFinite(c.lat) &&
-    Number.isFinite(c.lon) &&
-    Math.abs(c.lat) <= 90 &&
-    Math.abs(c.lon) <= 180 &&
-    age >= 0 &&
-    age < GEO_FIX_TTL_MS
-  ) {
-    applyGeoSuccess(c.lat, c.lon, c, { acc: c.acc });
-    return;
-  }
-  if (c) setJSON(KEYS.geo, null);
   if (perm === "granted") locateMe(false); /* already allowed — refresh card, don't hijack view */
   else if (perm === "denied") {
     geoState.status = "denied";

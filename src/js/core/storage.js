@@ -26,7 +26,7 @@ export const KEYS = {
      geometry. See features/favorites-notifications.js. */
   favNotifications: "ws_fav_notifs",
   lastLocation: "ws_lastLoc",
-  geo: "ws_geo",
+  geo: "ws_geo", // legacy device fix: cleared on startup, never written with coordinates
   /* Recent searches are opt-IN: the flag key is absent for a new visitor,
      which reads as "off" everywhere (see features/recent-locations.js). */
   recents: "ws_recents",
