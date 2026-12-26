@@ -20,9 +20,11 @@ export function switchView(view) {
   });
   const target = $(`#view-${view}`);
   target.hidden = false;
+  // Expose the view immediately so keyboard focus and the map layout are
+  // ready before the next animation frame. CSS still owns the entry motion.
+  target.classList.add("is-visible");
   requestAnimationFrame(() => {
     if (state.view !== view) return;
-    target.classList.add("is-visible");
     // Scroll after the new view has a layout. Smooth scrolling can race a
     // same-view Explore selection and stop with the hero under the sticky bar.
     window.scrollTo({ top: 0, behavior: "instant" });

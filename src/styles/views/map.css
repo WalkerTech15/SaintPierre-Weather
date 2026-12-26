@@ -2279,7 +2279,9 @@ body[data-theme="dark"] .map-hour > span {
     scroll-snap-type: x proximity;
   }
   .map-popular-place {
+    flex: 0 0 auto;
     min-width: 210px;
+    grid-template-columns: auto max-content auto auto;
     scroll-snap-align: start;
   }
 }

@@ -53,7 +53,9 @@ async function tapOcean(page) {
   await page.goto(`/#/map?c=${CLICK_OCEAN.lat},${CLICK_OCEAN.lon}&z=5`);
   await expect(page.locator("#worldMap canvas")).toBeVisible({ timeout: 20000 });
   await expect.poll(() => page.url()).toContain(`c=${CLICK_OCEAN.lat}%2C`);
-  const box = await page.locator("#worldMap").boundingBox();
+  const map = page.locator("#worldMap");
+  await map.scrollIntoViewIfNeeded();
+  const box = await map.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator("#mapWeatherPanel .map-panel-location h2")).toContainText(
     /Atlantique|Atlantic/,

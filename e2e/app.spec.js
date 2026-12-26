@@ -1213,7 +1213,7 @@ test.describe("about page", () => {
   }) => {
     await goToAbout(app);
     const rows = app.locator(".src-row");
-    await expect(rows).toHaveCount(11);
+    await expect(rows).toHaveCount(10);
     const bdc = rows.filter({ hasText: "BigDataCloud" });
     await expect(bdc).toHaveCount(1);
     await expect(bdc).toContainText("Géocodage inverse de secours");
@@ -1230,7 +1230,7 @@ test.describe("about page", () => {
   }) => {
     await goToAbout(app);
     const links = app.locator(".src-list .link-chip");
-    await expect(links).toHaveCount(11);
+    await expect(links).toHaveCount(10);
     const info = await links.evaluateAll((els) =>
       els.map((el) => ({
         href: el.getAttribute("href"),
@@ -1247,7 +1247,7 @@ test.describe("about page", () => {
     }
     /* the decorative "external link" arrow never speaks for itself */
     const arrowCount = await app.locator(".src-list .link-chip svg[aria-hidden='true']").count();
-    expect(arrowCount).toBe(11);
+    expect(arrowCount).toBe(10);
   });
 
   test("57. the heading hierarchy and provider/technology cards survive the changes", async ({
@@ -2013,7 +2013,9 @@ test.describe("forecast subtitle: no duplicated country name", () => {
 
   test("85. a country appears only once, never doubled", async ({ app }) => {
     await app.locator('.explore-card[data-loc="france"] .explore-open').click();
-    await expect(app.locator("#forecastSub")).toHaveText("Prévisions pour France");
+    await expect(app.locator("#forecastSub")).toHaveText(
+      "Prévisions pour France · Point de prévision : Paris (pas toute la zone)",
+    );
     await expect(app.locator("#forecastSub")).not.toContainText("France, France");
   });
 
@@ -2021,7 +2023,9 @@ test.describe("forecast subtitle: no duplicated country name", () => {
     await app.locator('.explore-card[data-loc="france"] .explore-open').click();
     await app.locator("#langBtn").click();
     await app.locator('#langMenu button[data-lang="en"]').click();
-    await expect(app.locator("#forecastSub")).toHaveText("Forecast for France");
+    await expect(app.locator("#forecastSub")).toHaveText(
+      "Forecast for France · Forecast point: Paris (not the whole area)",
+    );
     await expect(app.locator("#forecastSub")).not.toContainText("France, France");
   });
 
@@ -2047,7 +2051,9 @@ test.describe("forecast subtitle: no duplicated country name", () => {
     await app.locator('.side-item[data-view="favorites"]').click();
     await app.locator(".favx-open").click();
     await expect(app.locator("#view-home")).toBeVisible();
-    await expect(app.locator("#forecastSub")).toHaveText("Prévisions pour France");
+    await expect(app.locator("#forecastSub")).toHaveText(
+      "Prévisions pour France · Point de prévision : Paris (pas toute la zone)",
+    );
     await expect(app.locator("#forecastSub")).not.toContainText("France, France");
   });
 });

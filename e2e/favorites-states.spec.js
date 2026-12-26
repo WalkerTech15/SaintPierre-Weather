@@ -546,7 +546,7 @@ test.describe("attribution", () => {
   test("the About page lists every provider, each with a safe, named link", async ({ page }) => {
     await page.goto("/#/about");
     const rows = page.locator("#srcList .src-row");
-    await expect(rows).toHaveCount(11);
+    await expect(rows).toHaveCount(10);
     for (const name of [
       "Open-Meteo",
       "OpenStreetMap",
@@ -557,8 +557,7 @@ test.describe("attribution", () => {
       "OpenWeatherMap",
       "Xweather",
       "National Weather Service",
-      "Google Places",
-      "Mapillary",
+      "Unsplash",
     ]) {
       await expect(
         rows.filter({ has: page.locator("b", { hasText: new RegExp(`^${name}$`) }) }),
@@ -596,7 +595,7 @@ test.describe("attribution", () => {
     test(`the longer provider list does not overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/#/about");
-      await expect(page.locator("#srcList .src-row")).toHaveCount(11);
+      await expect(page.locator("#srcList .src-row")).toHaveCount(10);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
