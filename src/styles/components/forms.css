@@ -22,19 +22,15 @@
   height: 44px;
   padding: 0 var(--s-2);
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
   transition:
-    border-color 0.2s,
-    box-shadow 0.3s var(--ease),
-    transform 0.3s var(--ease);
+    border-color var(--motion-fast),
+    box-shadow var(--motion-fast) var(--ease);
 }
 .search-bar:focus-within {
-  border-color: rgb(37, 99, 235, 0.45);
-  box-shadow:
-    0 0 0 4px rgb(37, 99, 235, 0.1),
-    var(--shadow-md);
+  border-color: var(--focus-ring);
+  box-shadow: 0 0 0 4px var(--focus-halo);
 }
 .search-ico {
   color: var(--text-3);
@@ -82,7 +78,7 @@ body[data-theme="dark"] .search-kbd {
   border-radius: var(--r-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  animation: panelIn 0.28s var(--ease);
+  animation: none; /* typing and keyboard search must feel immediate */
   transform-origin: top center;
 }
 /* shared with layout/topnav.css's .menu dropdown */
@@ -107,7 +103,7 @@ body[data-theme="dark"] .search-kbd {
   gap: 14px;
   width: 100%;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--r-sm);
   text-align: left;
   transition: background 0.15s;
 }
@@ -121,7 +117,7 @@ body[data-theme="dark"] .search-kbd {
 /* the tint alone is faint on a light card, so the active row also gets an
    outline — visible without relying on colour perception */
 [role="option"][aria-selected="true"] > .search-item {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 /* 36px: inside the 32-40px range a compact thumbnail can sit at without

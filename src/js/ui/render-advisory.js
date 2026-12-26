@@ -98,7 +98,7 @@ export function renderAdvisory() {
   const region = $("#advisoryRegion");
   if (!region) return;
   const list = $("#advisoryList");
-  const advisories = detectAdvisories(state.wx);
+  const advisories = state.isDemo ? [] : detectAdvisories(state.wx);
   const signature = signatureOf(advisories);
   if (signature === lastSignature) return; // nothing changed — stay silent
   lastSignature = signature;

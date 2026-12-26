@@ -15,14 +15,39 @@
  * out of the badge, the container fallback AND the async hydration all at
  * once, for the SAME hero instance.
  */
-import { test, expect, installMocks, json } from "./mocks.js";
-import { EXPLORE_IDS } from "../src/js/data/locations.js";
+import {
+  test,
+  expect,
+  installMocks,
+  json,
+  wikimediaPhotoPage,
+  WIKIMEDIA_THUMB_URL,
+} from "./mocks.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
+import { LOCATIONS, EXPLORE_IDS } from "../src/js/data/locations.js";
 
 /* Lourdes' reviewed Unsplash photo — see data/locations.js */
-const LOURDES_IMG = "photo-1641070496002-8077aefba51c";
+const photo = (id) => reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === id));
+const photoPath = (id) => new URL(photo(id).src, "https://local.test").pathname;
+const photoPaths = (id) =>
+  [
+    photo(id).src,
+    ...Object.values(photo(id).sizes || {}),
+    ...(photo(id).variants || []).map((v) => v.src),
+  ].map((src) => new URL(src, "https://local.test").pathname);
+const LOURDES_IMG = photoPath("lourdes");
 const LOURDES_LINK = "mnctB7nxJiQ";
 const PIXEL_GIF = Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64");
-const PEXELS_LINK = "https://www.pexels.com/photo/test-12345/";
+const nearby = () =>
+  wikimediaPhotoPage({
+    title: "Reykjavik Iceland skyline",
+    alt: "Reykjavik Iceland city skyline",
+    photographer: "Nearby Photographer",
+    lat: 64.1355,
+    lon: -21.8954,
+  });
+const routePhoto = (page, id, callback) =>
+  page.route((url) => photoPaths(id).includes(url.pathname), callback);
 
 /* A real <img> that is a picture, as opposed to a flag (the app has two flag
    classes: .flag from flagHtml() and .flag-img from the location chips) */
@@ -34,8 +59,8 @@ const PICTURE = "img:not(.flag):not(.flag-img)";
 async function open(page, { lang = "fr", unsplashDelayMs = 0, ...overrides } = {}) {
   await installMocks(page, overrides);
   const unsplash = [];
-  await page.route("**://images.unsplash.com/**", async (route, request) => {
-    unsplash.push(request.url());
+  await routePhoto(page, "lourdes", async (route) => {
+    unsplash.push(route.request().url());
     if (unsplashDelayMs) await new Promise((resolve) => setTimeout(resolve, unsplashDelayMs));
     return route.fulfill({ status: 200, contentType: "image/gif", body: PIXEL_GIF });
   });
@@ -50,7 +75,8 @@ async function open(page, { lang = "fr", unsplashDelayMs = 0, ...overrides } = {
   return { unsplash, errors };
 }
 
-const QUERY = { lourdes: "Lourdes", paris: "Paris", tokyo: "Tokyo" };
+const QUERY = { lourdes: "Lourdes", paris: "Paris", tokyo: "Tokyo", reykjavik: "Reykjavik" };
+const slotReady = (page) => page.locator("#heroLandmark .loc-photo[data-photo-confidence=none]");
 
 /* Picks a curated place through the search box, exactly as a visitor does.
  * It does not wait for the weather or the photo, so two calls in a row overlap
@@ -139,21 +165,21 @@ for (const { lang, place, badge, photoBy } of LANGS) {
   });
 }
 
-test.describe("a dynamic city still gets its provider image", () => {
+test.describe("a dynamic city gets a corroborated nearby image", () => {
   for (const lang of ["fr", "en"]) {
-    test(`Reykjavik: one Pexels image, one credit, an emoji badge (${lang})`, async ({ page }) => {
-      await open(page, { lang });
+    test(`Reykjavik: one Commons image, one credit, an emoji badge (${lang})`, async ({ page }) => {
+      await open(page, { lang, wikimediaProxy: (route) => route.fulfill(json(nearby())) });
       await typeQuery(page, "Reykjavik");
       await page.locator("#searchResults .search-item", { hasText: "Reykjavik" }).first().click();
       await heroShows(page, "Reykjavik");
       await expect(settledHero(page)).toHaveClass(/has-photo/);
 
       await expect(page.locator("#heroLandmark img")).toHaveCount(1);
-      await expect(page.locator("#heroLandmark img")).toHaveAttribute("src", /^data:image\/gif/);
+      await expect(page.locator("#heroLandmark img")).toHaveAttribute("src", WIKIMEDIA_THUMB_URL);
       const credit = page.locator(".hero .loc-credit");
       await expect(credit).toHaveCount(1);
-      await expect(credit).toHaveAttribute("href", PEXELS_LINK);
-      await expect(credit).toContainText("Pexels ↗");
+      await expect(credit).toHaveAttribute("href", /commons\.wikimedia\.org\/wiki\/File:Reykjavik/);
+      await expect(credit).toContainText("Wikimedia");
       await expect(page.locator(".hero-loc-kicker").locator("img")).toHaveCount(0);
     });
   }
@@ -162,27 +188,27 @@ test.describe("a dynamic city still gets its provider image", () => {
 test.describe("a place with no photo keeps its emoji and gradient", () => {
   test("nothing from the provider: fallback only, no image, no credit", async ({ page }) => {
     await open(page, {
-      photoProxy: (route) => route.fulfill(json({ photo: null, photos: [] })),
+      wikimediaProxy: (route) => route.fulfill(json({ query: { pages: [] } })),
     });
-    await select(page, "paris");
-    await heroShows(page, "Paris");
-    await expect(settledHero(page)).toBeVisible();
+    await select(page, "reykjavik");
+    await heroShows(page, "Reykjavik");
+    await expect(slotReady(page)).toBeVisible();
 
     const slot = page.locator("#heroLandmark .loc-photo");
     await expect(slot).not.toHaveClass(/has-photo/);
     await expect(slot).toHaveAttribute("data-photo-confidence", "none");
     await expect(slot.locator("img")).toHaveCount(0);
-    await expect(slot.locator(".loc-photo-fallback")).toHaveText("🗼");
+    await expect(slot.locator(".loc-photo-fallback")).not.toBeEmpty();
     await expect(slot).toHaveCSS("background-image", /linear-gradient/);
     await expect(page.locator(".hero .loc-credit")).toHaveCount(0);
-    await expect(page.locator(".hero-loc-kicker")).toContainText("🗼");
+    await expect(page.locator(".hero-loc-kicker")).not.toBeEmpty();
   });
 
   test("a failing provider ends the same way", async ({ page }) => {
-    await open(page, { photoProxy: (route) => route.fulfill({ status: 503, body: "down" }) });
-    await select(page, "tokyo");
-    await heroShows(page, "Tokyo");
-    await expect(settledHero(page)).toBeVisible();
+    await open(page, { wikimediaProxy: (route) => route.fulfill({ status: 503, body: "down" }) });
+    await select(page, "reykjavik");
+    await heroShows(page, "Reykjavik");
+    await expect(slotReady(page)).toBeVisible();
     await expect(page.locator("#heroLandmark img")).toHaveCount(0);
     await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
       "data-photo-confidence",
@@ -473,25 +499,15 @@ test.describe("rapid location changes never leave an old image behind", () => {
     await expect(page.locator(".hero a[href*='mnctB7nxJiQ']")).toHaveCount(0);
     await expect(page.locator("#heroLandmark img")).toHaveCount(1);
     await expect(page.locator(".hero .loc-credit")).toHaveCount(1);
-    await expect(page.locator(".hero .loc-credit")).toContainText("Pexels");
+    await expect(page.locator("#heroLandmark img")).toHaveAttribute("src", photo("tokyo").src);
+    await expect(page.locator(".hero .loc-credit")).toHaveAttribute("href", photo("tokyo").link);
   });
 
   test("Tokyo's slow provider photo does not land on Lourdes", async ({ page }) => {
-    await open(page, {
-      photoProxy: async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 700));
-        const query = new URL(route.request().url()).searchParams.get("query") || "";
-        const photo = {
-          src: {
-            medium:
-              "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
-          },
-          photographer: "Slow Shooter",
-          link: PEXELS_LINK,
-          alt: `Tokyo skyline — ${query}`,
-        };
-        return route.fulfill(json({ photo, photos: [photo] }));
-      },
+    await open(page);
+    await routePhoto(page, "tokyo", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      await route.fulfill({ status: 200, contentType: "image/gif", body: PIXEL_GIF });
     });
     await select(page, "tokyo");
     await select(page, "lourdes");
@@ -502,7 +518,10 @@ test.describe("rapid location changes never leave an old image behind", () => {
     await expect(page.locator("#heroLandmark img")).toHaveAttribute("src", new RegExp(LOURDES_IMG));
     await expect(page.locator(".hero .loc-credit")).toHaveCount(1);
     await expect(page.locator(".hero .loc-credit")).toContainText("Nick Castelli");
-    await expect(page.locator(".hero .loc-credit")).not.toContainText("Slow Shooter");
+    await expect(page.locator(".hero .loc-credit")).not.toHaveAttribute(
+      "href",
+      photo("tokyo").link,
+    );
   });
 
   test("five changes in a row end on the last place with one image and one credit", async ({
@@ -525,7 +544,7 @@ test.describe("no repeated provider or weather request for one selection", () =>
   test("each photo and forecast URL is requested once across Home, Map and Favorites", async ({
     page,
   }) => {
-    await open(page);
+    await open(page, { wikimediaProxy: (route) => route.fulfill(json(nearby())) });
     const urls = [];
     page.on("request", (request) => {
       const url = request.url();

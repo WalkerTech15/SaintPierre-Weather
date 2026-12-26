@@ -349,3 +349,15 @@ describe("the five requested labels, in both languages", () => {
     expect(photoProvenance(asAreaLandmark(photo(), "", "state"))).toBe("exact");
   });
 });
+
+describe("area photo accessible fallback", () => {
+  it("an explicitly exact provider record is downgraded when curated as a broad area landmark", () => {
+    const landmark = asAreaLandmark({ provenance: "exact", src: "x.jpg" }, "Provence", "country");
+    expect(photoProvenance(landmark)).toBe("country");
+  });
+
+  it("uses the localized area clarification rather than claiming the place is exact", () => {
+    const area = { approximate: true, approximateOf: "Provence", areaKind: "country" };
+    expect(photoAltText(area, "France")).toBe(provenanceLabel(area));
+  });
+});

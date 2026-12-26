@@ -109,6 +109,7 @@ async function applyUrlState(url, { initial = false } = {}) {
     return;
   }
   applying = true;
+  let superseded = false;
   try {
     if (url.view !== state.view) switchView(url.view);
 
@@ -116,31 +117,36 @@ async function applyUrlState(url, { initial = false } = {}) {
        map click uses, so the name/region/country/flags come out identical. */
     const current = state.loc ? { lat: state.loc.lat, lon: state.loc.lon } : null;
     if (url.sel && !samePoint(url.sel, current)) {
-      await selectCoordinate(url.sel.lat, url.sel.lon, {
+      const selected = await selectCoordinate(url.sel.lat, url.sel.lon, {
         onLoading: () => showMapPanel(),
         onError: () => showToast(t("mapClickGeoError")),
       });
+      // A newer explicit selection may have won while reverse geocoding.
+      // Do not subsequently move its map to the obsolete URL's camera.
+      superseded = selected === null;
     }
 
     /* Layer + forecast time. setMapLayer awaits updateMap() and the map's own
        readiness before touching a style, so this is safe on a cold load. */
-    const overlay = getMapOverlayState();
-    if (url.layer !== overlay.type || url.offset !== overlay.offset) {
-      await setMapLayer(url.layer, { offset: url.offset });
-    }
+    if (!superseded) {
+      const overlay = getMapOverlayState();
+      if (url.layer !== overlay.type || url.offset !== overlay.offset) {
+        await setMapLayer(url.layer, { offset: url.offset });
+      }
 
-    /* Camera last: selecting a place moves it, so the shared view must win.
-       jumpTo() queues the camera when the map has not been built yet, and
-       features/map.js applies it as soon as it is. */
-    if (url.center) {
-      lastCamera = { ...url.center, zoom: url.zoom };
-      jumpTo([url.center.lon, url.center.lat], url.zoom ?? undefined, {
-        duration: initial ? 0 : 800,
-      });
-    }
+      /* Camera last: selecting a place moves it, so the shared view must win.
+         jumpTo() queues the camera when the map has not been built yet, and
+         features/map.js applies it as soon as it is. */
+      if (url.center) {
+        lastCamera = { ...url.center, zoom: url.zoom };
+        jumpTo([url.center.lon, url.center.lat], url.zoom ?? undefined, {
+          duration: initial ? 0 : 800,
+        });
+      }
 
-    if (url.panel === true) showMapPanel();
-    else if (url.panel === false) hideMapPanel();
+      if (url.panel === true) showMapPanel();
+      else if (url.panel === false) hideMapPanel();
+    }
   } catch {
     /* a restore that partly fails leaves a working app on whatever it did
        manage to apply — never a blank screen */
@@ -153,8 +159,16 @@ async function applyUrlState(url, { initial = false } = {}) {
      never overwrites the link it is opening) and would otherwise leave the
      address bar on the old hour. The layer is the one the link asked for, so
      only the hour can differ: write it now, in place. */
+  // Writes for the winning selection were suppressed while applying the old
+  // URL. Process any newer URL navigation first; otherwise publish current state.
+  if (superseded && !queuedUrl) sync();
   const after = getMapOverlayState();
-  if (after.type === url.layer && layerHasForecastTime(after.type) && after.offset !== url.offset) {
+  if (
+    !superseded &&
+    after.type === url.layer &&
+    layerHasForecastTime(after.type) &&
+    after.offset !== url.offset
+  ) {
     writeUrlState(snapshot(), { replace: true });
   }
 

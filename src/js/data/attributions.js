@@ -96,22 +96,13 @@ export const DATA_PROVIDERS = [
     blurb: "srcNws",
   },
   {
-    id: "google-places",
-    name: "Google Places",
-    url: "https://developers.google.com/maps/documentation/places/web-service",
-    host: "developers.google.com",
-    logo: "G",
+    id: "unsplash",
+    name: "Unsplash",
+    url: "https://unsplash.com",
+    host: "unsplash.com",
+    logo: "Us",
     tone: "amber",
-    blurb: "srcGoogle",
-  },
-  {
-    id: "mapillary",
-    name: "Mapillary",
-    url: "https://www.mapillary.com",
-    host: "mapillary.com",
-    logo: "Mly",
-    tone: "emerald",
-    blurb: "srcMapillary",
+    blurb: "srcUnsplash",
   },
 ];
 

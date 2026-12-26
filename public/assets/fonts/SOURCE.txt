@@ -1,0 +1,12 @@
+Inter variable font, Google Fonts CDN revision v21 (normal, opsz 14-32, wght 100-900).
+Source CSS: https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=swap
+License: https://raw.githubusercontent.com/google/fonts/e1d648010/ofl/inter/OFL.txt
+Files are redistributed without modification; source CSS renamed to the app alias InterVariable.
+SHA256 and official file URLs:
+e3a8d2d7497a325b85c2e0c9d931ba1741415d23d1f828ebc5ce8c116dab44e8  inter-v21-cyrillic-ext.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvvYwYL8g.woff2
+e1dea13a93c69f52837e370541ffe132508352666e9288ab910f2c422f4b9b50  inter-v21-cyrillic.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvmYwYL8g.woff2
+e0f32d9ee75a83f4031e1a7bc8926f962278e282d3535be7d8dbeb3bd62914b5  inter-v21-greek-ext.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvuYwYL8g.woff2
+93c5ac80e25cda1cf289206c724027eeb187c9d398106f0079a912cbe80616ce  inter-v21-greek.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvhYwYL8g.woff2
+c1efef8d98ca37cdd26a11b3072c9da57602007fac0a526aeecd14227a41e1f0  inter-v21-vietnamese.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvtYwYL8g.woff2
+5e6d4fe9d9f4bff8b2a2469d25ab19576bb85331e22c6ed51398e16f95d56a9c  inter-v21-latin-ext.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcvsYwYL8g.woff2
+2c295d99e26dcf357d4d01bcf270fd6924b600c9a13dd8c363ef114f4c6976fa  inter-v21-latin.woff2  https://fonts.gstatic.com/s/inter/v21/UcCo3FwrK3iLTcviYwY.woff2

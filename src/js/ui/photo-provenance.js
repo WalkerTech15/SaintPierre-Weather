@@ -79,6 +79,7 @@ export function asAreaLandmark(photo, landmarkName, kind) {
     approximate: true,
     approximateOf: landmarkName,
     areaKind: kind === "country" ? "country" : "region",
+    provenance: kind === "country" ? "country" : "regional",
   };
 }
 
@@ -162,5 +163,6 @@ export function photoAltText(photo, placeName) {
   if (tier === "nearby") return t("photoAltNearby").replace("{place}", name);
   if (tier === "overview") return t("photoAltOverview").replace("{place}", name);
   if (tier === "generic") return t("photoAltGeneric").replace("{place}", name);
+  if (tier === "regional" || tier === "country") return provenanceLabel(photo);
   return t("photoAltExact").replace("{place}", name);
 }

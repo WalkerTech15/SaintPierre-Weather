@@ -3,8 +3,6 @@ import {
   expect,
   installMocks,
   GEOCODE_LABEL,
-  PEXELS_PHOTOGRAPHER,
-  PEXELS_ALT,
   AUSTIN_LABEL,
   TARBES_LABEL,
   LYON_LABEL,
@@ -13,6 +11,11 @@ import {
   nwsAlertFeature,
   nwsAlertsPayload,
 } from "./mocks.js";
+import { LOCATIONS } from "../src/js/data/locations.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
+
+const PARIS_REVIEWED = reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === "paris"));
+const reviewedImageRoute = "**/assets/reviewed-photos/*.*";
 
 async function searchAndSelect(app, query) {
   await app.locator("#searchInput").fill(query);
@@ -484,26 +487,16 @@ test.describe("map workspace", () => {
     await expect(app.locator("#view-forecast")).toBeVisible();
   });
 
-  test("16. closing the panel confirms, hides nothing permanently, and can be undone", async ({
-    app,
-  }) => {
+  test("16. closing the details panel is reversible and does not prompt", async ({ app }) => {
     await app.locator('.side-item[data-view="map"]').click();
     const panel = app.locator("#mapWeatherPanel");
     const close = app.locator("#mapPanelClose");
     const show = app.locator("#mapShowPanel");
+    const name = await panel.locator(".map-panel-location h2").textContent();
+    const temperature = await panel.locator(".map-panel-current strong").textContent();
 
     await close.click();
-    await expect(app.locator("#confirmDialog")).toBeVisible();
-    await expect(app.locator("#confirmDialogMessage")).toContainText(
-      "Aucun lieu ni aucune donnée météo ne sera supprimé",
-    );
-    await expect(app.locator("#confirmDialogConfirm")).toHaveClass(/confirm-dialog-danger/);
-    await app.locator("#confirmDialogCancel").click();
-    await expect(panel).toBeVisible();
-    await expect(close).toBeFocused();
-
-    await close.click();
-    await app.locator("#confirmDialogConfirm").click();
+    await expect(app.locator("#confirmDialog")).toBeHidden();
     await expect(panel).toBeHidden();
     await expect(show).toBeVisible();
     await expect(show).toBeFocused();
@@ -511,6 +504,16 @@ test.describe("map workspace", () => {
     await show.click();
     await expect(panel).toBeVisible();
     await expect(close).toBeFocused();
+    await expect(panel.locator(".map-panel-location h2")).toHaveText(name.trim());
+    await expect(panel.locator(".map-panel-current strong")).toHaveText(temperature.trim());
+  });
+
+  test("country forecasts identify the point in the map details", async ({ app }) => {
+    await searchAndSelect(app, "France");
+    await app.locator('.side-item[data-view="map"]').click();
+    await expect(app.locator(".map-forecast-point")).toContainText("Paris");
+    await expect(app.locator(".map-forecast-point")).toContainText("pas toute la zone");
+    await expect(app.locator(".map-panel-peek-copy small")).toContainText("Paris");
   });
 });
 
@@ -1326,8 +1329,7 @@ test.describe("about page", () => {
       "OpenWeatherMap",
       "Xweather",
       "National Weather Service",
-      "Google Places",
-      "Mapillary",
+      "Unsplash",
     ]);
   });
 
@@ -1523,218 +1525,135 @@ test.describe("forecast advisory banner", () => {
 /* The explore carousel shows a real photograph per city, hydrated lazily after
    the cards are already on screen. */
 test.describe("explore carousel photos", () => {
-  /* Every /api/pexels request, split into its "id" (curated landmark, exact
-     photo) and "query" (generic text search) forms — a request only ever
-     carries one of the two. */
-  const proxyRequests = (page) => {
-    const seen = [];
-    page.on("request", (r) => {
-      const url = new URL(r.url());
-      if (url.pathname.endsWith("/api/pexels")) {
-        seen.push({ id: url.searchParams.get("id"), query: url.searchParams.get("query") });
-      }
-    });
-    return seen;
-  };
   const card = (page, id) => page.locator(`.explore-card[data-loc="${id}"]`);
-
-  test("14. curated landmarks fetch their exact reviewed photo by ID; uncurated countries still ask a precise search query", async ({
+  test("14. reviewed landmarks and countries load only their pinned photos when approached", async ({
     page,
   }) => {
-    const requests = proxyRequests(page);
+    const requested = [];
+    page.on("request", (req) => requested.push(req.url()));
     await installMocks(page);
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-
-    /* nothing loads until the carousel is near the viewport (Tokyo Tower's ID) */
-    expect(requests.some((r) => r.id === "12245414")).toBe(false);
-
+    expect(requested.some((u) => u.includes("pexels-12245414-"))).toBe(false);
     await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
     await expect(card(page, "losangeles").locator("img.loc-photo-img")).toHaveCount(1);
-    /* the carousel scrolls sideways: cards past its right edge still wait */
-    expect(requests.some((r) => r.query && r.query.includes("Japan"))).toBe(false);
-
-    for (const id of ["tokyo", "japan"]) {
+    expect(requested.some((u) => u.includes("/reviewed-photos/japan-"))).toBe(false);
+    for (const id of ["losangeles", "tokyo", "japan"]) {
       await card(page, id).scrollIntoViewIfNeeded();
-      await expect(card(page, id).locator("img.loc-photo-img")).toHaveCount(1);
+      const photo = reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === id));
+      await expect(card(page, id).locator("img.loc-photo-img")).toHaveAttribute("src", photo.src);
+      await expect(card(page, id).locator(".explore-credit")).toHaveAttribute("href", photo.link);
     }
-
-    /* curated landmarks (src/js/data/locations.js) carry a manually reviewed
-       Pexels photo ID and are fetched by exact ID — never a text search that
-       could rank an unrelated image first */
-    expect(requests.some((r) => r.id === "5688653")).toBe(true); // Los Angeles — Hollywood Sign
-    expect(requests.some((r) => r.id === "12245414")).toBe(true); // Tokyo — Tokyo Tower
-    expect(requests.some((r) => r.id === "532826")).toBe(true); // Paris (default hero) — Eiffel Tower
-
-    /* countries carry no curated landmark, so they still fall back to the
-       qualified text search, scenery only, no continent */
-    expect(requests.some((r) => r.query === "Japan landscape travel")).toBe(true);
-
-    const queries = requests.map((r) => r.query).filter(Boolean);
-    /* no query ever names, or even says the word, "landmark" — that biased
-       results toward the same handful of famous monuments (the Eiffel Tower
-       for Paris, etc.) instead of a representative photo of the place */
-    for (const q of queries) expect(q.toLowerCase()).not.toContain("landmark");
-    /* no query is ever just a place name */
-    for (const q of queries) expect(q.split(" ").length).toBeGreaterThan(1);
-    /* and no card asks twice, whether by id or by query */
-    const keys = requests.map((r) => r.id ?? r.query);
-    expect(new Set(keys).size).toBe(keys.length);
+    expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(false);
   });
 
-  test("15. the photo replaces the emoji, with a credit", async ({ page }) => {
+  test("15. the reviewed photo replaces the emoji, with its real credit", async ({ page }) => {
     await installMocks(page);
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
     await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
-
     const paris = card(page, "paris");
+    await paris.scrollIntoViewIfNeeded();
     await expect(paris.locator(".explore-bg.has-photo")).toHaveCount(1);
     await expect(paris.locator("img.loc-photo-img")).toHaveCSS("opacity", "1");
-    /* the emoji placeholder steps aside once the photograph is in */
     await expect(paris.locator(".explore-emoji")).toHaveCSS("opacity", "0");
-
-    /* the photo is decorative: the card's button already names the place */
     await expect(paris.locator("img.loc-photo-img")).toHaveAttribute("alt", "");
     await expect(paris.locator(".explore-open")).toHaveAttribute("aria-label", "Paris, France");
-
     const credit = paris.locator("a.explore-credit");
     await expect(credit).toBeVisible();
     await expect(credit).toHaveText("Photo exacte du lieu · Pexels ↗");
     await expect(credit).toHaveAttribute(
       "aria-label",
-      `Photo exacte du lieu — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
+      `Photo exacte du lieu — Photo de ${PARIS_REVIEWED.photographer} sur Pexels`,
     );
     await expect(credit).toHaveAttribute("target", "_blank");
     await expect(credit).toHaveAttribute("rel", "noopener noreferrer");
-    await expect(credit).toHaveAttribute("href", /^https:\/\/www\.pexels\.com\//);
+    await expect(credit).toHaveAttribute("href", PARIS_REVIEWED.link);
   });
 
   test("16. clicking a card still opens that location", async ({ page }) => {
     await installMocks(page);
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
-
     await card(page, "tokyo").locator(".explore-open").click();
     await expect(page.locator("#view-home")).toBeVisible();
     await expect(page.locator("#heroCityName")).toContainText("Tokyo");
   });
 
-  test("17. a failing proxy leaves the emoji and gradient in place", async ({ page }) => {
-    await installMocks(page, {
-      photoProxy: (route) =>
-        route.fulfill({
-          status: 503,
-          contentType: "application/json",
-          body: JSON.stringify({ error: "unavailable" }),
-        }),
-    });
+  test("17. a failing photo file leaves the emoji and gradient in place", async ({ page }) => {
+    await installMocks(page);
+    await page.route(reviewedImageRoute, (route) =>
+      route.fulfill({ status: 503, body: "unavailable" }),
+    );
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(500);
-
-    await expect(page.locator("#exploreCarousel .explore-bg.has-photo")).toHaveCount(0);
-    await expect(page.locator("#exploreCarousel img.loc-photo-img")).toHaveCount(0);
-    /* no photo → no attribution, and the emoji is still the visual */
-    await expect(page.locator("#exploreCarousel .loc-credit")).toHaveCount(0);
-    await expect(card(page, "paris").locator(".explore-emoji")).toHaveCSS("opacity", "0.85");
+    await card(page, "paris").scrollIntoViewIfNeeded();
+    await expect(card(page, "paris").locator(".explore-bg")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
+    await expect(card(page, "paris").locator("img.loc-photo-img")).toHaveCount(0);
+    await expect(card(page, "paris").locator(".loc-credit")).toHaveCount(0);
     await expect(card(page, "paris")).toBeVisible();
   });
 
-  /* The carousel is a fixed list; it must not start following the search box,
-     and the hero must keep tracking the location the user actually chose. */
-  test("19. the hero photo follows the searched city, the carousel does not", async ({ page }) => {
-    const requests = proxyRequests(page);
+  test("19. an unverified searched city uses the safe fallback; the carousel stays fixed", async ({
+    page,
+  }) => {
+    const requested = [];
+    page.on("request", (req) => requested.push(req.url()));
     await installMocks(page);
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-
-    await page.locator("#searchInput").fill(GEOCODE_LABEL);
-    await page.locator("#searchResults .search-item").first().click();
+    await searchAndSelect(page, GEOCODE_LABEL);
     await expect(page.locator("#heroCityName")).toContainText(GEOCODE_LABEL);
-
-    /* a searched, geocoded city carries no curated landmark, so it still uses
-       the qualified text search — never the ID lookup */
-    await expect
-      .poll(() =>
-        requests.some(
-          (r) => r.query && r.query.startsWith(`${GEOCODE_LABEL} `) && r.query.includes("Iceland"),
-        ),
-      )
-      .toBe(true);
-    /* the explore list is unchanged — still the same ten curated places */
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
+    expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(false);
     await expect(page.locator("#exploreCarousel .explore-card")).toHaveCount(10);
-    await expect(page.locator(`.explore-card[data-loc="paris"] .explore-open`)).toHaveAttribute(
+    await expect(card(page, "paris").locator(".explore-open")).toHaveAttribute(
       "aria-label",
       "Paris, France",
     );
   });
 
-  test("18. the carousel never talks to Pexels directly", async ({ page }) => {
+  test("18. reviewed carousel photos do not use the stock search API", async ({ page }) => {
     const requested = [];
-    page.on("request", (r) => requested.push(r.url()));
+    page.on("request", (req) => requested.push(req.url()));
     await installMocks(page);
     await page.goto("/");
     await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
     await expect(page.locator("#exploreCarousel img.loc-photo-img").first()).toHaveCount(1);
-
-    /* the same-origin proxy, by ID (curated landmark) or by query (uncurated) */
-    expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(true);
-    expect(requested.some((u) => u.includes("api.pexels.com"))).toBe(false);
+    expect(requested.some((u) => u.includes("/api/pexels?") || u.includes("api.pexels.com"))).toBe(
+      false,
+    );
   });
 });
 
-/* Two curated landmarks (Paris, TX's Eiffel Tower replica and Paris, ON's
-   Grand River) have no manually reviewed Pexels photo — see locations.js.
-   noPhotoSearch keeps them from ever falling back to a generic text search,
-   which could otherwise rank an unrelated photo for a landmark name this
-   specific. They must stay on the emoji/gradient fallback with no proxy call
-   at all, not even a search. */
-test.describe("curated landmarks with no reviewed photo (noPhotoSearch)", () => {
-  const pickBySearch = async (page, text) => {
-    await page.locator("#searchInput").fill(text);
-    await page.locator("#searchResults .search-item").first().click();
-  };
-
-  test("Paris, Texas never calls the Pexels proxy and keeps its emoji fallback", async ({
-    page,
-  }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await expect(page.locator("#heroCityName")).not.toBeEmpty();
-
-    const requested = [];
-    page.on("request", (r) => requested.push(r.url()));
-
-    await pickBySearch(page, "Paris, Texas");
-    await expect(page.locator("#heroCityName")).toContainText("Paris");
-    await expect(page.locator("#heroLandmark .loc-photo.loading")).toHaveCount(0);
-    await expect(page.locator("#heroLandmark .has-photo")).toHaveCount(0);
-    await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
-
-    expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(false);
-  });
-
-  test("Paris, Ontario never calls the Pexels proxy and keeps its emoji fallback", async ({
-    page,
-  }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await expect(page.locator("#heroCityName")).not.toBeEmpty();
-
-    const requested = [];
-    page.on("request", (r) => requested.push(r.url()));
-
-    await pickBySearch(page, "Paris, Ontario");
-    await expect(page.locator("#heroCityName")).toContainText("Paris");
-    await expect(page.locator("#heroLandmark .loc-photo.loading")).toHaveCount(0);
-    await expect(page.locator("#heroLandmark .has-photo")).toHaveCount(0);
-    await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
-
-    expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(false);
-  });
+test.describe("reviewed namesake cities", () => {
+  for (const [id, query] of [
+    ["paristx", "Paris, Texas"],
+    ["parison", "Paris, Ontario"],
+  ]) {
+    test(`${query} shows its own distinct verified Commons photograph`, async ({ page }) => {
+      const requested = [];
+      page.on("request", (req) => requested.push(req.url()));
+      await installMocks(page);
+      await page.goto("/");
+      await expect(page.locator("#heroCityName")).not.toBeEmpty();
+      await searchAndSelect(page, query);
+      await expect(page.locator("#heroCityName")).toContainText("Paris");
+      const photo = reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === id));
+      await expect(page.locator("#heroLandmark img.loc-photo-img")).toHaveAttribute(
+        "src",
+        photo.src,
+      );
+      await expect(page.locator("#heroInner .loc-credit")).toHaveAttribute("href", photo.link);
+      expect(requested.some((u) => u.includes("/api/pexels?"))).toBe(false);
+    });
+  }
 });
 
 test.describe("favorites", () => {
@@ -1756,7 +1675,7 @@ test.describe("favorites", () => {
     await expect(card.locator("a.favx-credit")).toHaveText("Photo exacte du lieu · Pexels ↗");
     await expect(card.locator("a.favx-credit")).toHaveAttribute(
       "aria-label",
-      `Photo exacte du lieu — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
+      `Photo exacte du lieu — Photo de ${PARIS_REVIEWED.photographer} sur Pexels`,
     );
 
     /* the card is a plain <article>: the open control and the remove control
@@ -1840,19 +1759,22 @@ test.describe("photo attribution", () => {
     await expect(credit).toHaveText("Photo exacte du lieu · Pexels ↗");
     await expect(credit).toHaveAttribute(
       "aria-label",
-      `Photo exacte du lieu — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
+      `Photo exacte du lieu — Photo de ${PARIS_REVIEWED.photographer} sur Pexels`,
     );
     await expect(credit).toHaveAttribute("target", "_blank");
     await expect(credit).toHaveAttribute("rel", "noopener noreferrer");
     await expect(credit).toHaveAttribute("href", /^https:\/\/www\.pexels\.com\//);
     /* the proxy also forwards Pexels' description, used as the image's alt */
-    await expect(app.locator("#heroLandmark img.loc-photo-img")).toHaveAttribute("alt", PEXELS_ALT);
+    await expect(app.locator("#heroLandmark img.loc-photo-img")).toHaveAttribute(
+      "alt",
+      PARIS_REVIEWED.alt,
+    );
   });
 
   test("9b. the full accessible credit switches with the interface language", async ({ app }) => {
     await expect(app.locator("#heroInner .loc-credit")).toHaveAttribute(
       "aria-label",
-      `Photo exacte du lieu — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
+      `Photo exacte du lieu — Photo de ${PARIS_REVIEWED.photographer} sur Pexels`,
     );
 
     await app.locator("#langBtn").click();
@@ -1860,94 +1782,77 @@ test.describe("photo attribution", () => {
     await expect(app.locator("#heroInner .loc-credit")).toHaveText("Exact place photo · Pexels ↗");
     await expect(app.locator("#heroInner .loc-credit")).toHaveAttribute(
       "aria-label",
-      `Exact place photo — Photo by ${PEXELS_PHOTOGRAPHER} on Pexels`,
+      `Exact place photo — Photo by ${PARIS_REVIEWED.photographer} on Pexels`,
     );
   });
 
-  test("9c. no credit is rendered when the image is not from Pexels", async ({ page }) => {
-    /* The proxy reports no match → the gradient/emoji fallback is used, and a
-       fallback visual must never be credited to a photographer. */
-    await installMocks(page, {
-      photoProxy: (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ photo: null }),
-        }),
-    });
+  test("9c. no credit is rendered when a reviewed image fails to load", async ({ page }) => {
+    await installMocks(page);
+    await page.route(reviewedImageRoute, (route) =>
+      route.fulfill({ status: 404, body: "not_found" }),
+    );
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-
-    await expect(page.locator(".loc-photo.has-photo")).toHaveCount(0);
-    await expect(page.locator(".loc-credit")).toHaveCount(0);
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
+    await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
   });
 
-  test("9d. the photo comes from the same-origin proxy, never from Pexels", async ({ page }) => {
+  test("9d. the reviewed photo loads from the site without a Pexels search", async ({ page }) => {
     const requested = [];
-    page.on("request", (r) => requested.push(r.url()));
-
+    page.on("request", (req) => requested.push(req.url()));
     await installMocks(page);
     await page.goto("/");
     await expect(page.locator("#heroInner .loc-credit")).toBeVisible();
-
-    /* the proxy was called — the default hero location (Paris) is curated, so
-       this is the exact-ID lookup, not a text search */
-    expect(requested.some((u) => u.includes("/api/pexels?id=532826"))).toBe(true);
-    /* ...and the browser never went to Pexels itself, which is what would
-       require shipping the API key to client code */
-    expect(requested.some((u) => u.includes("api.pexels.com"))).toBe(false);
+    await expect(page.locator("#heroLandmark img.loc-photo-img")).toHaveAttribute(
+      "src",
+      PARIS_REVIEWED.src,
+    );
+    expect(requested.some((u) => u.includes("/api/pexels?") || u.includes("api.pexels.com"))).toBe(
+      false,
+    );
   });
 });
 
-/* Task requirement 7: every way the proxy can fail must leave the user with the
-   existing gradient/emoji fallback and no server detail on screen. */
-test.describe("photo proxy failures", () => {
-  const failures = [
-    ["missing server secret", 503, { error: "unavailable" }],
-    ["Pexels rate limit", 429, { error: "rate_limited" }],
-    ["upstream failure", 502, { error: "upstream_error" }],
-    ["invalid query", 400, { error: "invalid_query" }],
-    /* curated-landmark ID lookup only: the reviewed photo was removed/renamed
-       upstream on Pexels' side */
-    ["curated photo not found", 404, { error: "not_found" }],
-  ];
-
-  for (const [label, status, body] of failures) {
+/* A pinned image can still fail to download. The forecast must remain usable,
+   and no arbitrary replacement or broken-photo credit should be shown. */
+test.describe("reviewed photo delivery failures", () => {
+  for (const [label, status] of [
+    ["unavailable", 503],
+    ["rate limited", 429],
+    ["upstream failure", 502],
+    ["bad request", 400],
+    ["not found", 404],
+  ]) {
     test(`7. ${label} (${status}) falls back without breaking the page`, async ({ page }) => {
       const errors = [];
-      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-
-      await installMocks(page, {
-        photoProxy: (route) =>
-          route.fulfill({
-            status,
-            contentType: "application/json",
-            body: JSON.stringify(body),
-          }),
-      });
+      page.on("pageerror", (e) => errors.push(e.message));
+      await installMocks(page);
+      await page.route(reviewedImageRoute, (route) => route.fulfill({ status, body: label }));
       await page.goto("/");
-
-      /* the app still renders completely */
       await expect(page.locator("#heroCityName")).not.toBeEmpty();
       await expect(page.locator(".hero-temp")).toContainText("°");
-      /* the fallback visual is what's shown, with no photo and no credit */
-      await expect(page.locator(".loc-photo.has-photo")).toHaveCount(0);
-      await expect(page.locator(".loc-credit")).toHaveCount(0);
-      /* and no server error text leaks into the UI */
-      await expect(page.locator("body")).not.toContainText(body.error);
-      expect(errors.filter((e) => !/Failed to load resource/i.test(e))).toEqual([]);
+      await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+        "data-photo-confidence",
+        "none",
+      );
+      await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
+      expect(errors).toEqual([]);
     });
   }
-
-  test("7b. a proxy that never answers falls back once the timeout fires", async ({ page }) => {
-    await installMocks(page, { photoProxy: (route) => route.abort() });
+  test("7b. an aborted image request leaves no loading shimmer", async ({ page }) => {
+    await installMocks(page);
+    await page.route(reviewedImageRoute, (route) => route.abort());
     await page.goto("/");
-
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await expect(page.locator(".loc-photo.has-photo")).toHaveCount(0);
-    await expect(page.locator(".loc-credit")).toHaveCount(0);
-    /* the skeleton shimmer must be cleared, not left spinning forever */
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
     await expect(page.locator("#heroLandmark .loc-photo.loading")).toHaveCount(0);
+    await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
   });
 });
 
@@ -2285,24 +2190,36 @@ test.describe("map layer switcher: mobile scrolling", () => {
     }
   });
 
-  test("98. edge fades appear/disappear at the start and end of each row's scroll range", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+  test("98. edge fades remain pinned to the visible row at 320px", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
     await installMocks(page);
-    await page.goto("/");
-    await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await page.locator("#burgerBtn").click();
-    await page.locator('.side-item[data-view="map"]').click();
+    await page.goto("/#/map");
+    await expect(page.locator("#view-map")).toBeVisible();
 
     const row = page.locator(".map-layer-row").nth(0);
     const left = row.locator(".map-layer-fade-left");
     const right = row.locator(".map-layer-fade-right");
+    const cueGeometry = () =>
+      row.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const l = el.querySelector(".map-layer-fade-left").getBoundingClientRect();
+        const right = el.querySelector(".map-layer-fade-right").getBoundingClientRect();
+        return { left: Math.abs(l.left - r.left), right: Math.abs(right.right - r.right) };
+      });
 
     await expect(right).toHaveClass(/is-visible/);
     await expect(left).not.toHaveClass(/is-visible/);
     expect(await left.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
     expect(await right.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
+    expect((await cueGeometry()).right).toBeLessThanOrEqual(1);
+    await row.evaluate((el) => {
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      el.dispatchEvent(new Event("scroll"));
+    });
+    await expect(left).toHaveClass(/is-visible/);
+    await expect(right).toHaveClass(/is-visible/);
+    expect((await cueGeometry()).left).toBeLessThanOrEqual(1);
+    expect((await cueGeometry()).right).toBeLessThanOrEqual(1);
 
     await row.evaluate((el) => {
       el.scrollLeft = el.scrollWidth;
@@ -2310,6 +2227,35 @@ test.describe("map layer switcher: mobile scrolling", () => {
     });
     await expect(left).toHaveClass(/is-visible/);
     await expect(right).not.toHaveClass(/is-visible/);
+    expect((await cueGeometry()).left).toBeLessThanOrEqual(1);
+  });
+
+  test("compact map filters and actions form readable 44px targets", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await installMocks(page);
+    await page.goto("/#/map");
+    await expect(page.locator("#view-map")).toBeVisible();
+    const geometry = await page.locator("#view-map > .block-head .chip").evaluateAll((buttons) =>
+      buttons.map((el) => {
+        const box = el.getBoundingClientRect();
+        const label = el.lastElementChild.getBoundingClientRect();
+        return {
+          w: box.width,
+          h: box.height,
+          left: box.left,
+          right: box.right,
+          fits: label.left >= box.left && label.right <= box.right,
+          top: box.top,
+        };
+      }),
+    );
+    expect(geometry).toHaveLength(6);
+    expect(
+      geometry.every((r) => r.w >= 44 && r.h >= 44 && r.left >= 0 && r.right <= 320 && r.fits),
+    ).toBe(true);
+    expect(Math.abs(geometry[0].top - geometry[1].top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry[2].top - geometry[3].top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(geometry[4].top - geometry[5].top)).toBeLessThanOrEqual(1);
   });
 
   test("99. the layer radiogroup and its French/English labels survive the change", async ({
@@ -2996,7 +2942,7 @@ test.describe("map detail panel — photo, subtitle, share", () => {
     await expect(credit).toHaveText("Photo exacte du lieu · Pexels ↗");
     await expect(credit).toHaveAttribute(
       "aria-label",
-      `Photo exacte du lieu — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
+      `Photo exacte du lieu — Photo de ${PARIS_REVIEWED.photographer} sur Pexels`,
     );
   });
 

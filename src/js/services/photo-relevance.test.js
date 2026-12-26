@@ -102,7 +102,7 @@ describe("locationTokens", () => {
 });
 
 describe("photoHaystack", () => {
-  it("folds every text field a provider might supply into one string", () => {
+  it("folds only subject text, never the photographer name", () => {
     const hay = photoHaystack({
       alt: "Bridge",
       title: "Pont de Tarbes",
@@ -112,7 +112,7 @@ describe("photoHaystack", () => {
     expect(hay).toContain("bridge");
     expect(hay).toContain("tarbes");
     expect(hay).toContain("occitanie");
-    expect(hay).toContain("ada");
+    expect(hay).not.toContain("ada");
   });
 
   it("returns an empty string for a photo with no text", () => {

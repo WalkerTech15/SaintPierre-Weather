@@ -15,6 +15,16 @@
  * The dev server serves unbundled modules, so "the SDK chunk" is matched by
  * module path rather than by built filename — true in both dev and build. */
 import { test, expect, installMocks, GEOCODE_LABEL } from "./mocks.js";
+import { LOCATIONS, EXPLORE_IDS } from "../src/js/data/locations.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
+const photo = (id) => reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === id));
+const paths = (id) =>
+  [
+    photo(id).src,
+    ...Object.values(photo(id).sizes || {}),
+    ...(photo(id).variants || []).map((v) => v.src),
+  ].map((src) => new URL(src, "https://local.test").pathname);
+const photoRequest = (url, id) => paths(id).includes(new URL(url).pathname);
 
 /* Vite pre-bundles the dependency as ".vite/deps/@maptiler_sdk.js" in dev and
    emits "maptiler-sdk-<hash>.js" in a build — match either, and never the
@@ -31,7 +41,7 @@ function trackRequests(page) {
     urls,
     sdkJs: () => urls.filter((u) => SDK_JS.test(u) && !SDK_CSS.test(u)),
     sdkCss: () => urls.filter((u) => SDK_CSS.test(u)),
-    photos: () => urls.filter((u) => u.includes("/api/pexels")),
+    photos: (id) => urls.filter((u) => photoRequest(u, id)),
   };
 }
 
@@ -100,30 +110,39 @@ test.describe("image loading priority and laziness", () => {
 
     /* the hero is the LCP candidate: never deferred behind visibility */
     await expect(page.locator("#heroLandmark .loc-photo")).toBeVisible();
-    const priority = await page
-      .locator("#heroLandmark img.loc-photo-img")
-      .getAttribute("fetchpriority")
-      .catch(() => null);
-    /* either a real photo marked high-priority, or the gradient fallback —
-       both are correct; what must never happen is a deferred hero */
-    if (priority !== null) expect(priority).toBe("high");
+    const img = page.locator("#heroLandmark img.loc-photo-img");
+    await expect(img).toHaveAttribute("fetchpriority", "high");
+    await expect(img).toHaveAttribute("src", photo("paris").src);
+    await expect(page.locator("#heroInner .loc-credit")).toHaveAttribute(
+      "href",
+      photo("paris").link,
+    );
   });
 
   test("off-screen Explore photos are not requested until they are approached", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await installMocks(page);
     const seen = trackRequests(page);
     await page.goto("/");
-    await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await page.waitForTimeout(2000);
-    const beforeScroll = seen.photos().length;
-
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveClass(/has-photo/);
+    await page.waitForTimeout(1000);
+    const first = EXPLORE_IDS[0];
+    const last = EXPLORE_IDS.at(-1);
+    expect(seen.photos(first)).toHaveLength(0);
+    expect(seen.photos(last)).toHaveLength(0);
     await page.locator("#exploreCarousel").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(2000);
-
-    /* approaching the carousel is what triggers its lookups */
-    expect(seen.photos().length).toBeGreaterThanOrEqual(beforeScroll);
+    await expect(page.locator(`.explore-card[data-loc="${first}"] .loc-photo`)).toHaveClass(
+      /has-photo/,
+    );
+    expect(seen.photos(first).length).toBeGreaterThan(0);
+    expect(seen.photos(last)).toHaveLength(0);
+    await page.locator(`.explore-card[data-loc="${last}"]`).scrollIntoViewIfNeeded();
+    await expect(page.locator(`.explore-card[data-loc="${last}"] .loc-photo`)).toHaveClass(
+      /has-photo/,
+    );
+    expect(seen.photos(last).length).toBeGreaterThan(0);
   });
 
   test("a deferred photo still renders, with credit, once scrolled to", async ({ page }) => {
@@ -132,11 +151,13 @@ test.describe("image loading priority and laziness", () => {
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
 
     const card = page.locator(".explore-card").first();
-    if ((await card.count()) === 0) test.skip(true, "no explore carousel in this build");
+    await expect(card).toBeAttached();
     await card.scrollIntoViewIfNeeded();
     /* the fallback gradient is always present, so the card is never blank
        while its photo is still deferred */
     await expect(card.locator(".loc-photo")).toBeVisible();
+    await expect(card.locator(".loc-photo")).toHaveClass(/has-photo/);
+    await expect(card.locator(".loc-credit")).toHaveAttribute("href", photo(EXPLORE_IDS[0]).link);
   });
 });
 
@@ -149,27 +170,61 @@ test.describe("responsive image sizing", () => {
     await expect(page.locator("#worldMap canvas")).toBeVisible({ timeout: 20000 });
 
     const img = page.locator("#mapWeatherPanel img.loc-photo-img");
-    if ((await img.count()) === 0) test.skip(true, "no photo for the default location in mocks");
+    await expect(img).toBeVisible();
     /* the panel is at most 350px wide — a 720px `sizes` made the browser
        pick Pexels' 1880w candidate for a 132px-tall box */
-    await expect(img).toHaveAttribute("sizes", "(max-width: 820px) 100vw, 350px");
+    if (photo("paris").sizes || photo("paris").variants) {
+      await expect(img).toHaveAttribute("sizes", "(max-width: 820px) 100vw, 350px");
+    } else {
+      await expect(img).toHaveAttribute("src", photo("paris").src);
+    }
   });
 });
 
 test.describe("no layout shift from deferred work", () => {
   test("photo containers reserve their space before the image arrives", async ({ page }) => {
+    test.setTimeout(60_000);
     await installMocks(page);
-    await page.goto("/");
-    await expect(page.locator("#heroCityName")).not.toBeEmpty();
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route(
+      (url) => photoRequest(url, "paris"),
+      async (route) => {
+        await Promise.race([gate, new Promise((resolve) => setTimeout(resolve, 35_000))]);
+        await route.fallback();
+      },
+    );
+    await page.goto("/", { waitUntil: "commit" });
+    await expect(page.locator("#heroCityName")).not.toBeEmpty({ timeout: 25_000 });
+    // Weather and metadata can independently change the hero height. Hold the
+    // image until those updates have completed, then compare only its arrival.
+    await expect(page.locator(".hero-temp")).toHaveText(/\d/, { timeout: 25_000 });
+    await expect(page.locator("#forecastRow > *").first()).toBeVisible({ timeout: 25_000 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
 
-    /* measured before any photo can have loaded, then again after: the
-       fixed-ratio container is the skeleton, so the box must not resize */
+    /* The decorative landmark intentionally expands from its compact glyph
+       to a full-bleed absolute backdrop. Check the actual layout boxes and
+       forecast position, which must not move when the image arrives. */
     const box = page.locator("#heroLandmark .loc-photo");
-    const before = await box.boundingBox();
-    await page.waitForTimeout(2500);
-    const after = await box.boundingBox();
-    expect(Math.round(after.width)).toBe(Math.round(before.width));
-    expect(Math.round(after.height)).toBe(Math.round(before.height));
+    const geometry = async () => {
+      const hero = await page.locator(".hero").boundingBox();
+      const forecast = await page.locator("#forecastRow").boundingBox();
+      return [hero, forecast].map((rect) => Object.values(rect).map(Math.round));
+    };
+    const before = await geometry();
+    await expect(box).not.toHaveClass(/has-photo/, { timeout: 15_000 });
+    release();
+    await expect(box).toHaveClass(/has-photo/, { timeout: 15_000 });
+    expect(await geometry()).toEqual(before);
+    const hero = await page.locator(".hero").boundingBox();
+    const image = await box.locator("img").boundingBox();
+    expect(Math.round(image.width)).toBe(Math.round(hero.width));
+    expect(Math.round(image.height)).toBe(Math.round(hero.height));
   });
 
   test("cumulative layout shift on Home stays within budget", async ({ page }) => {
@@ -241,11 +296,20 @@ test.describe("no layout shift from deferred work", () => {
 });
 
 test.describe("deferral never costs a fallback", () => {
-  test("a photo API failure still leaves the gradient fallback and no credit", async ({ page }) => {
-    await installMocks(page, { photoProxy: (route) => route.fulfill({ status: 503, body: "" }) });
+  test("a pinned photo request failure still leaves the gradient fallback and no credit", async ({
+    page,
+  }) => {
+    await installMocks(page);
+    await page.route(
+      (url) => photoRequest(url, "paris"),
+      (route) => route.fulfill({ status: 503, body: "" }),
+    );
     await page.goto("/");
     await expect(page.locator("#heroCityName")).not.toBeEmpty();
-    await page.waitForTimeout(1500);
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
 
     await expect(page.locator("#heroLandmark .loc-photo")).toBeVisible();
     await expect(page.locator("#heroLandmark .loc-photo.has-photo")).toHaveCount(0);
@@ -267,6 +331,10 @@ test.describe("deferral never costs a fallback", () => {
     await page.waitForTimeout(1200);
 
     /* the hero must not still be showing the place we navigated away from */
-    await expect(page.locator("#heroLandmark")).not.toContainText(GEOCODE_LABEL);
+    await expect(page.locator("#heroLandmark img")).toHaveAttribute("src", photo("paris").src);
+    await expect(page.locator("#heroInner .loc-credit")).toHaveAttribute(
+      "href",
+      photo("paris").link,
+    );
   });
 });

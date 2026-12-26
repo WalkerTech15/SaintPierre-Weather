@@ -67,7 +67,7 @@ describe("formatComparisonCell", () => {
 
   it("pairs the UV index with its descriptive band", () => {
     const cell = formatComparisonCell("uv", FULL);
-    expect(cell).toMatch(/^4 · /);
+    expect(cell).toMatch(/^4\.4 · /);
     expect(cell.length).toBeGreaterThan(3);
   });
 

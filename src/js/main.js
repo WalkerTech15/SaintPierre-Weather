@@ -3,9 +3,9 @@
 import { state } from "./core/state.js";
 import { $, $$ } from "./core/dom.js";
 import { t, applyStaticI18n } from "./core/i18n.js";
-import { getJSON, clearAll, KEYS } from "./core/storage.js";
+import { getJSON, setJSON, clearAll, KEYS } from "./core/storage.js";
 import { injectIconDefs, weatherIcon, MAP_LAYER_ICONS } from "./data/icons.js";
-import { flagHtml } from "./data/flags.js";
+import { flagHtml, bindFlagFallback } from "./data/flags.js";
 import { LOCATIONS, DEFAULT_LOCATION_ID } from "./data/locations.js";
 import { bindSearchEvents, closeMobileSearch, focusSearch } from "./features/search.js";
 import { isSamePlace } from "./features/search-ranking.js";
@@ -49,7 +49,7 @@ import {
   urlHasSelection,
   shareMapView,
 } from "./features/map-url-sync.js";
-import { loadRecents, setRecentsEnabled } from "./features/recent-locations.js";
+import { isDeviceLocation, loadRecents, setRecentsEnabled } from "./features/recent-locations.js";
 import { loadComparison as loadComparisonIds } from "./features/comparison.js";
 import {
   switchView,
@@ -100,6 +100,7 @@ import { confirmAction } from "./ui/confirm-dialog.js";
 
 /* weather icon gradients live in one hidden <svg> injected once, so every
    icon instance can reference them by id instead of duplicating <defs> */
+bindFlagFallback();
 injectIconDefs();
 
 document.body.dataset.mode = state.mode;
@@ -481,7 +482,10 @@ renderRecentLocations();
    The table itself is rendered lazily when the Favorites view opens. */
 state.comparison = loadComparisonIds();
 
-const startLoc = freshen(getJSON(KEYS.lastLocation, null));
+const savedLocation = getJSON(KEYS.lastLocation, null);
+// Migrate old saved device fixes out of the automatic home-location restore.
+if (isDeviceLocation(savedLocation)) setJSON(KEYS.lastLocation, null);
+const startLoc = isDeviceLocation(savedLocation) ? null : freshen(savedLocation);
 const fallbackLoc = startLoc || LOCATIONS.find((l) => l.id === DEFAULT_LOCATION_ID);
 
 /* URL first: a shared or bookmarked link names the place to open, so loading

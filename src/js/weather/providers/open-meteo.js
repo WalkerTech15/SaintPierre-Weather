@@ -148,7 +148,7 @@ export function normalizeForecast(d) {
     sunrise: d.daily.sunrise[i],
     sunset: d.daily.sunset[i],
     rainProb: d.daily.precipitation_probability_max?.[i] ?? 0,
-    uvMax: d.daily.uv_index_max?.[i] ?? 0,
+    uvMax: d.daily.uv_index_max?.[i] ?? null,
     windMax: d.daily.wind_speed_10m_max?.[i] ?? 0,
   }));
 
@@ -168,7 +168,7 @@ export function normalizeForecast(d) {
       snowfall: d.current.snowfall ?? null,
       code: d.current.weather_code,
       isDay: d.current.is_day,
-      uv: d.hourly.uv_index?.[idx] ?? 0,
+      uv: d.hourly.uv_index?.[idx] ?? null,
       visibility: (d.hourly.visibility?.[idx] ?? 10000) / 1000,
       dewPoint: d.hourly.dew_point_2m?.[idx] ?? 0,
       rainProb: d.hourly.precipitation_probability?.[idx] ?? 0,

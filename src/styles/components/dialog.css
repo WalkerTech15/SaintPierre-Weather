@@ -13,8 +13,6 @@
 }
 .confirm-dialog::backdrop {
   background: rgb(15, 23, 42, 0.55);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
 }
 .confirm-dialog-card {
   padding: 20px;
@@ -57,7 +55,6 @@
   border-color: transparent;
   color: #fff;
   background: var(--rose);
-  box-shadow: 0 5px 16px rgb(244, 63, 94, 0.25);
 }
 .confirm-dialog-danger:hover,
 .confirm-dialog-danger:focus-visible {
@@ -68,7 +65,6 @@
   border-color: transparent;
   color: #fff;
   background: var(--primary);
-  box-shadow: 0 5px 16px rgb(37, 99, 235, 0.24);
 }
 .confirm-dialog-primary:hover,
 .confirm-dialog-primary:focus-visible {

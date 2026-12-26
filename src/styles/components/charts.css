@@ -6,11 +6,8 @@
   flex-wrap: wrap;
   gap: 6px;
   padding: 4px;
-  background: rgb(15, 23, 42, 0.055);
+  background: var(--surface-subtle);
   border-radius: 999px;
-}
-body[data-theme="dark"] .chart-tabs {
-  background: rgb(148, 163, 184, 0.12);
 }
 .chart-tabs button {
   padding: 7px 16px;
@@ -32,8 +29,8 @@ body[data-theme="dark"] .chart-tabs {
   box-shadow: 0 1px 3px rgb(15, 23, 42, 0.12);
 }
 body[data-theme="dark"] .chart-tabs button[aria-selected="true"] {
-  background: #24314d;
-  box-shadow: 0 1px 3px rgb(0, 0, 0, 0.4);
+  background: var(--surface-selected);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Match the Home and Forecast metric switches to the rectangular
@@ -87,7 +84,7 @@ body[data-theme="dark"] .chart-tabs button[aria-selected="true"] {
   white-space: nowrap;
 }
 body[data-theme="dark"] .chart-tooltip {
-  background: #24314d;
+  background: var(--surface-selected);
 }
 .chart-tooltip.on {
   opacity: 1;

@@ -25,6 +25,8 @@ export const WEATHER_TEMP_C = 21.4;
    own units — because that is what the app normalises from. */
 const WEATHER_KINDS = {
   calm: { code: 1, feels: 20.1, gust: 24, visibility: 20000 },
+  uvModerate: { code: 1, feels: 20.1, gust: 24, visibility: 20000, peakUv: 3 },
+  uvMissing: { code: 1, feels: 20.1, gust: 24, visibility: 20000, omitUv: true },
   /* thunderstorm (WMO 95) + 88 km/h gusts → two advisories, storm ranked first */
   storm: { code: 95, feels: 18, gust: 88, visibility: 20000 },
   heat: { code: 0, feels: 43.5, gust: 18, visibility: 20000 },
@@ -122,6 +124,11 @@ function weatherPayload(kind = "calm", place = 0, timezone = "Europe/Paris") {
     },
   };
   for (const field of w.omit ?? []) delete payload.current[field];
+  if (w.peakUv !== undefined) payload.daily.uv_index_max[0] = w.peakUv;
+  if (w.omitUv) {
+    delete payload.daily.uv_index_max;
+    delete payload.hourly.uv_index;
+  }
   return payload;
 }
 
@@ -915,6 +922,14 @@ export async function installMocks(page, overrides = {}) {
     return route.fulfill(json(photoProxyPayload(query)));
   });
 
+  // Reviewed images are exact pinned CDN files, not a Pexels search. Keep
+  // standard tests offline while retaining the real photo IDs and credits.
+  await page.route("https://images.pexels.com/photos/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/gif", body: PIXEL_BYTES }),
+  );
+  await page.route("https://images.unsplash.com/photo-1641070496002-*", (route) =>
+    route.fulfill({ status: 200, contentType: "image/gif", body: PIXEL_BYTES }),
+  );
   /* Belt and braces: if a future change ever calls Pexels from the browser
      again, fail loudly instead of silently succeeding. */
   await page.route("**://api.pexels.com/**", (route) => {

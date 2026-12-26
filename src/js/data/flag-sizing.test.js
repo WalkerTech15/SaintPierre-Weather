@@ -85,7 +85,9 @@ describe(".flag: height-based sizing, never width-based", () => {
 
 describe(".location-flag-wrap: the shared country+region system", () => {
   it("forces every nested flag to the wrapper's height, auto width, contain — never stretched/cropped", () => {
-    const m = flagsCss.match(/\.location-flag-wrap img,\s*\.location-flag-wrap > \.flag\s*\{([^}]*)\}/);
+    const m = flagsCss.match(
+      /\.location-flag-wrap img,\s*\.location-flag-wrap > \.flag\s*\{([^}]*)\}/,
+    );
     expect(m).not.toBeNull();
     expect(m[1]).toMatch(/height:\s*100%\s*!important/);
     expect(m[1]).toMatch(/width:\s*auto\s*!important/);
@@ -275,7 +277,7 @@ describe("a broad sample of country flags carry their own real, documented ratio
   });
 });
 
-describe("known, tracked limitations (see countries/SOURCES.md) — not silently \"fixed\"", () => {
+describe('known, tracked limitations (see countries/SOURCES.md) — not silently "fixed"', () => {
   it("asean.svg and pc.svg are still the old flag-icons 4:3 artwork — no verified free source was found", () => {
     /* This test intentionally asserts the CURRENT, unfixed state. If it
        starts failing, it means someone replaced one of these two with a
@@ -301,10 +303,16 @@ describe("full inventory: every country flag asset is well-formed and has a reso
     const fileCodes = new Set(files.map((f) => f.replace(/\.svg$/, "")));
     const manifestCodes = new Set(COUNTRY_FLAG_CODES);
     for (const code of manifestCodes) {
-      expect(fileCodes.has(code), `manifest lists "${code}" but countries/${code}.svg is missing`).toBe(true);
+      expect(
+        fileCodes.has(code),
+        `manifest lists "${code}" but countries/${code}.svg is missing`,
+      ).toBe(true);
     }
     for (const code of fileCodes) {
-      expect(manifestCodes.has(code), `countries/${code}.svg exists but is not in the manifest`).toBe(true);
+      expect(
+        manifestCodes.has(code),
+        `countries/${code}.svg exists but is not in the manifest`,
+      ).toBe(true);
     }
     expect(files.length).toBe(271);
   });
@@ -346,15 +354,18 @@ describe("full inventory: every US-state and Canadian-province/territory flag as
       expect(files.length).toBeGreaterThan(0);
     });
 
-    it.each(files)(`${dir}/%s is well-formed and has a positive, finite intrinsic ratio`, (file) => {
-      const svg = readFileSync(join(abs, file), "utf8");
-      expect(svg).toMatch(/<svg[\s>]/);
-      const ratio = intrinsicRatio(`${dir}/${file}`);
-      expect(ratio).toBeGreaterThan(0);
-      expect(Number.isFinite(ratio)).toBe(true);
-      expect(ratio).toBeGreaterThan(0.15);
-      expect(ratio).toBeLessThan(6);
-    });
+    it.each(files)(
+      `${dir}/%s is well-formed and has a positive, finite intrinsic ratio`,
+      (file) => {
+        const svg = readFileSync(join(abs, file), "utf8");
+        expect(svg).toMatch(/<svg[\s>]/);
+        const ratio = intrinsicRatio(`${dir}/${file}`);
+        expect(ratio).toBeGreaterThan(0);
+        expect(Number.isFinite(ratio)).toBe(true);
+        expect(ratio).toBeGreaterThan(0.15);
+        expect(ratio).toBeLessThan(6);
+      },
+    );
 
     it(`${dir}: ratios are genuinely varied, not all forced to one shared box`, () => {
       const ratios = files.map((f) => intrinsicRatio(`${dir}/${f}`));

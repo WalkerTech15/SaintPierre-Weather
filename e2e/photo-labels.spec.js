@@ -1,184 +1,128 @@
-/* The five photo labels, as a visitor meets them on representative places.
- *
- * Exact place photo / Nearby photo / Regional photo / Country photo /
- * Generic image — each on the image itself, each with the provider beside it,
- * each in both languages, and none of them able to pass for another. The
- * unit tests decide WHICH label a photo earns; this proves the label reaches
- * the page, fits every width, and keeps the provider's attribution readable. */
+/* Each supported display tier, actual reviewed identity, attribution and
+ * responsive credit geometry. Dynamic provider guesses are never exact. */
+import { test, expect, GEOCODE_LABEL, json, googlePlacesPayload } from "./mocks.js";
+import { LOCATIONS } from "../src/js/data/locations.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
 import {
-  test,
-  expect,
-  installMocks,
-  json,
-  googlePlacesPayload,
-  GOOGLE_PHOTO_URL,
-  GOOGLE_CONTRIBUTOR,
-  GEOCODE_LABEL,
-  PEXELS_PHOTOGRAPHER,
-} from "./mocks.js";
-
-const credit = (page) => page.locator("#heroInner .loc-credit");
-const slot = (page) => page.locator("#heroLandmark .loc-photo");
-
-async function chooseFromSearch(page, text, { lang = "fr" } = {}) {
-  await expect(page.locator("#heroCityName")).not.toBeEmpty();
-  if (lang === "en") {
-    await page.locator("#langBtn").click();
-    await page.locator('#langMenu button[data-lang="en"]').click();
-  }
-  if (!(await page.locator("#searchInput").isVisible())) {
-    await page.locator("#mobileSearchBtn").click();
-  }
-  await page.locator("#searchInput").fill(text);
-  await expect(page.locator("#searchResults [role=option]").first()).toBeVisible();
-  await page.keyboard.press("Enter");
+  openHome,
+  choose,
+  expectNearby,
+  expectFallback,
+  verifiedCommons,
+  slot,
+  credit,
+  SCENE,
+} from "./photo-policy-fixtures.js";
+const reviewed = (id) => reviewedPhotoFor(LOCATIONS.find((l) => l.id === id));
+async function switchEnglish(page) {
+  await page.locator("#langBtn").click();
+  await page.locator('#langMenu button[data-lang="en"]').click();
 }
-
-/* A Google answer for the searched place, with a chosen contributor name. */
-function placesProxy({ contributor = GOOGLE_CONTRIBUTOR, landmark = false } = {}) {
-  return (route) => {
-    const url = route.request().url();
-    if (new URL(url).searchParams.get("photo")) {
-      return route.fulfill(json({ photo: { src: GOOGLE_PHOTO_URL, width: 1280 } }));
-    }
-    const payload = googlePlacesPayload(url);
-    payload.places[0].photo.attributions = [
-      { name: contributor, uri: "https://maps.google.com/c/1" },
-    ];
-    if (landmark) {
-      payload.places[0].name = "Hallgrímskirkja";
-      payload.places[0].types = ["church", "tourist_attraction", "place_of_worship"];
-    }
-    return route.fulfill(json(payload));
-  };
-}
-
 test.describe("Exact place photo", () => {
-  test("a curated city's reviewed photo, with Pexels beside it — French then English", async ({
+  test("a reviewed city's pinned photo and attribution survive language switching", async ({
     page,
   }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await chooseFromSearch(page, "Tokyo");
-    await expect(page.locator("#heroCityName")).toHaveText("Tokyo");
+    await openHome(page);
+    await choose(page, "Tokyo");
+    const photo = reviewed("tokyo");
     await expect(slot(page)).toHaveAttribute("data-photo-confidence", "exact");
-    await expect(credit(page)).toHaveText("Photo exacte du lieu · Pexels ↗");
-    await expect(credit(page)).toHaveAttribute("data-provenance", "exact");
-    await page.locator("#langBtn").click();
-    await page.locator('#langMenu button[data-lang="en"]').click();
-    await expect(credit(page)).toHaveText("Exact place photo · Pexels ↗");
-    await expect(credit(page)).toHaveAttribute(
-      "aria-label",
-      `Exact place photo — Photo by ${PEXELS_PHOTOGRAPHER} on Pexels`,
+    await expect(slot(page).locator("img.loc-photo-img")).toHaveAttribute("src", photo.src);
+    await expect(credit(page)).toContainText("Photo exacte du lieu");
+    await expect(credit(page)).toHaveAttribute("href", photo.link);
+    await expect(credit(page)).toHaveAttribute("aria-label", new RegExp(photo.photographer));
+    await switchEnglish(page);
+    await expect(credit(page)).toContainText("Exact place photo");
+    await expect(credit(page)).toHaveAttribute("href", photo.link);
+  });
+  test("even an attributed Google entity image cannot become exact", async ({ page }) => {
+    const calls = [];
+    await openHome(
+      page,
+      {
+        placesProxy: (route) => {
+          calls.push(route.request().url());
+          return route.fulfill(json(googlePlacesPayload(new URL(route.request().url()))));
+        },
+      },
+      "en",
     );
-  });
-
-  test("Google's photo of the place names its contributor beside the label", async ({ page }) => {
-    await installMocks(page, { placesProxy: placesProxy() });
-    await page.goto("/");
-    await chooseFromSearch(page, GEOCODE_LABEL, { lang: "en" });
-    await expect(credit(page)).toHaveText(`Exact place photo · ${GOOGLE_CONTRIBUTOR} · Google ↗`);
-    await expect(credit(page)).toHaveAttribute("data-provider", "google");
-    await expect(slot(page)).toHaveAttribute("data-photo-confidence", "exact");
+    await choose(page);
+    await expectFallback(page);
+    expect(calls).toEqual([]);
   });
 });
-
-test.describe("Nearby photo", () => {
-  test("a landmark standing in the place says so, in both languages", async ({ page }) => {
-    await installMocks(page, {
-      placesProxy: placesProxy({ landmark: true }),
-      photoProxy: (route) => route.fulfill(json({ photo: null, photos: [] })),
-    });
-    await page.goto("/");
-    await chooseFromSearch(page, GEOCODE_LABEL);
-    await expect(slot(page)).toHaveAttribute("data-photo-confidence", "nearby");
-    await expect(credit(page)).toContainText(`${GOOGLE_CONTRIBUTOR} · Google ↗`);
-    await page.locator("#langBtn").click();
-    await page.locator('#langMenu button[data-lang="en"]').click();
-    await expect(credit(page)).toContainText(`${GOOGLE_CONTRIBUTOR} · Google ↗`);
-  });
+test("nearby scene names its real subject in both languages", async ({ page }) => {
+  await openHome(page, { wikimediaProxy: verifiedCommons() });
+  await choose(page);
+  await expectNearby(page);
+  await expect(credit(page)).toHaveAttribute(
+    "aria-label",
+    /À proximité : Reykjavik cityscape.*Photo de A Commons Contributor/,
+  );
+  await switchEnglish(page);
+  await expect(credit(page)).toHaveAttribute(
+    "aria-label",
+    /Nearby: Reykjavik cityscape.*Photo by A Commons Contributor/,
+  );
 });
-
 test.describe("Regional photo", () => {
-  test("a curated state shows its landmark as the region's photo, never as the state itself", async ({
+  test("Texas shows its reviewed landmark, not an exact image of the whole state", async ({
     page,
   }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await chooseFromSearch(page, "Texas");
-    await expect(page.locator("#heroCityName")).toHaveText("Texas");
+    await openHome(page);
+    await choose(page, "Texas");
+    const photo = reviewed("texas");
     await expect(slot(page)).toHaveAttribute("data-photo-confidence", "regional");
-    await expect(credit(page)).toHaveText("Photo régionale · Pexels ↗");
     await expect(credit(page)).toHaveAttribute("data-provenance", "regional");
-    /* the full sentence says WHICH landmark, and that it is not the place itself */
-    await expect(credit(page)).toHaveAttribute(
-      "aria-label",
-      `Photo de Fort Alamo, et non du lieu lui-même — Photo de ${PEXELS_PHOTOGRAPHER} sur Pexels`,
-    );
-    await page.locator("#langBtn").click();
-    await page.locator('#langMenu button[data-lang="en"]').click();
-    await expect(credit(page)).toHaveText("Regional photo · Pexels ↗");
-    await expect(credit(page)).toHaveAttribute(
-      "aria-label",
-      `Photo of The Alamo, not of this place itself — Photo by ${PEXELS_PHOTOGRAPHER} on Pexels`,
-    );
+    await expect(credit(page)).toHaveAttribute("aria-label", /Fort Alamo/);
+    await expect(credit(page)).toHaveAttribute("href", photo.link);
+    await switchEnglish(page);
+    await expect(credit(page)).toHaveAttribute("aria-label", /The Alamo/);
   });
-
-  test("a curated city is not downgraded: it stays an exact photo", async ({ page }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await chooseFromSearch(page, "Sydney");
+  test("a curated city remains exact", async ({ page }) => {
+    await openHome(page);
+    await choose(page, "Sydney");
     await expect(slot(page)).toHaveAttribute("data-photo-confidence", "exact");
+    await expect(credit(page)).toHaveAttribute("href", reviewed("sydney").link);
   });
 });
-
-test.describe("Country photo and Generic image", () => {
-  test("a country with only a stock photo is labelled generic, never exact", async ({ page }) => {
-    await installMocks(page);
-    await page.goto("/");
-    await chooseFromSearch(page, "France");
-    await expect(page.locator("#heroCityName")).toContainText("France");
-    await expect(slot(page)).toHaveAttribute("data-photo-confidence", "generic");
-    await expect(credit(page)).toHaveText("Image générique · Pexels ↗");
-    await expect(credit(page)).not.toContainText("exacte");
-  });
+test("a country displays its reviewed scenery with a country label, never exact", async ({
+  page,
+}) => {
+  await openHome(page);
+  await choose(page, "France");
+  await expect(slot(page)).toHaveAttribute("data-photo-confidence", "regional");
+  await expect(credit(page)).toHaveAttribute("data-provenance", "country");
+  await expect(credit(page)).toContainText("Photo du pays");
+  await expect(credit(page)).toHaveAttribute("href", reviewed("france").link);
 });
-
-test.describe("the longer label fits every layout", () => {
+test.describe("long contribution credit is accessible and compact on every viewport", () => {
   const LONG_NAME = "Alexandria Montgomery-Featherstonehaugh Johnson";
-  for (const viewport of [
-    { width: 320, height: 640 },
-    { width: 375, height: 812 },
-    { width: 390, height: 844 },
-    { width: 768, height: 1024 },
-    { width: 1024, height: 768 },
-    { width: 1440, height: 900 },
-  ]) {
-    test(`${viewport.width}px: a long contributor name wraps inside the photo, in full`, async ({
+  for (const width of [320, 375, 390, 768, 1024, 1440]) {
+    test(`${width}px: long attribution is not truncated for assistive technology`, async ({
       page,
     }) => {
-      await page.setViewportSize(viewport);
-      await installMocks(page, { placesProxy: placesProxy({ contributor: LONG_NAME }) });
-      await page.goto("/");
-      await chooseFromSearch(page, GEOCODE_LABEL);
-      await expect(credit(page)).toBeVisible();
-      /* Google requires the contributor to be visible, not truncated */
-      await expect(credit(page)).toContainText(LONG_NAME);
-      await expect(credit(page)).toContainText("Google ↗");
-
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      await page.setViewportSize({ width, height: 900 });
+      await openHome(page, { wikimediaProxy: verifiedCommons({ photographer: LONG_NAME }) });
+      await choose(page, GEOCODE_LABEL);
+      await expectNearby(page);
+      await expect(credit(page)).toHaveAttribute("aria-label", new RegExp(LONG_NAME));
+      await expect(credit(page)).toContainText("Wikimedia Commons");
+      await expect(credit(page)).toHaveAttribute(
+        "aria-label",
+        new RegExp(SCENE.license.replace(".", "\\.")),
       );
-      expect(overflow).toBeLessThanOrEqual(0);
-
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBeLessThanOrEqual(0);
       const hero = await page.locator("#heroCard").boundingBox();
       const box = await credit(page).boundingBox();
       expect(box.x).toBeGreaterThanOrEqual(hero.x - 0.5);
       expect(box.x + box.width).toBeLessThanOrEqual(hero.x + hero.width + 0.5);
       expect(box.y + box.height).toBeLessThanOrEqual(hero.y + hero.height + 0.5);
-      /* nothing inside is clipped: it wraps instead */
-      const clipped = await credit(page).evaluate((el) => el.scrollWidth > el.clientWidth + 1);
-      expect(clipped).toBe(false);
+      expect(await credit(page).evaluate((el) => el.scrollWidth > el.clientWidth + 1)).toBe(false);
     });
   }
 });

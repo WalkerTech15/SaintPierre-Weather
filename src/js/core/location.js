@@ -3,7 +3,7 @@
    lookup tables in data/flags.js. */
 import { state } from "./state.js";
 import { t } from "./i18n.js";
-import { normalize } from "../data/locations.js";
+import { COUNTRY_FACTS, LOCATIONS, normalize } from "../data/locations.js";
 import { PLACE_TEXT_ES } from "../data/place-text-es.js";
 import { PLACE_TEXT_VI } from "../data/place-text-vi.js";
 import {
@@ -137,6 +137,29 @@ export function locHierarchyLabel(loc) {
   const country = locCountry(loc);
   if (!country || normalize(country) === normalize(name)) return name;
   return `${name}, ${country}`;
+}
+
+/* Every forecast is a point forecast. Only name a capital when the selected
+   coordinates actually match the curated capital point, not a country centroid. */
+export function locForecastPointLabel(loc) {
+  if (!loc || !["country", "state", "province", "region"].includes(loc.kind)) return "";
+  if (Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
+    const capital =
+      loc.kind === "country" &&
+      LOCATIONS.find(
+        (candidate) =>
+          candidate.kind === "country" &&
+          candidate.cc === loc.cc &&
+          Math.abs(candidate.lat - loc.lat) < 0.0001 &&
+          Math.abs(candidate.lon - loc.lon) < 0.0001,
+      );
+    const point =
+      capital && COUNTRY_FACTS[capital.id]
+        ? localText(COUNTRY_FACTS[capital.id].capital)
+        : `${loc.lat.toFixed(2)}°, ${loc.lon.toFixed(2)}°`;
+    return t("forecastPoint").replace("{point}", point);
+  }
+  return t("forecastPointUnknown");
 }
 
 export function kindLabel(kind) {

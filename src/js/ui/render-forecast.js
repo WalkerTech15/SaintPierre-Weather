@@ -10,6 +10,7 @@ import {
   windUnit,
   compass,
   uvLabel,
+  formatUv,
   convTemp,
   convWind,
 } from "../core/units.js";
@@ -17,7 +18,7 @@ import { fmtHour, fmtClock } from "../core/datetime.js";
 import { weatherIcon, METRIC_ICONS } from "../data/icons.js";
 import { wmo, wxDesc } from "../data/weather-codes.js";
 import { classifyAqi } from "../data/air-quality.js";
-import { locName } from "../core/location.js";
+import { locName, locForecastPointLabel } from "../core/location.js";
 import { precipSummaryText } from "../core/precip-summary.js";
 import { computeFadeVisibility } from "../core/carousel-fade.js";
 import { renderLineChart, renderBarChart } from "./charts.js";
@@ -95,7 +96,12 @@ const FC_TABS = [
 export function renderForecastPage() {
   const wx = state.wx,
     loc = state.loc;
-  $("#forecastViewSub").textContent = `${t("fcDetailedFor")} ${locName(loc)}`;
+  $("#forecastViewSub").textContent = [
+    `${t("fcDetailedFor")} ${locName(loc)}`,
+    locForecastPointLabel(loc),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   $("#forecastRow2").innerHTML = wx.daily.map(forecastCardHtml).join("");
   updateCarouselFades();
 
@@ -145,7 +151,7 @@ export function renderForecastPage() {
       </div>
       <div class="dd-item">
         <span class="metric-ico tint-amber" aria-hidden="true">${METRIC_ICONS.uv}</span>
-        <dl><dt>${t("uvIndex")}</dt><dd>${Math.round(d0.uvMax)}<span class="dd-badge is-warn">${uvLabel(d0.uvMax)}</span></dd></dl>
+        <dl><dt>${t("uvDailyPeak")}</dt><dd>${formatUv(d0.uvMax)}<span class="dd-badge is-warn">${uvLabel(d0.uvMax)}</span></dd></dl>
       </div>
       <div class="dd-item">
         <span class="metric-ico tint-emerald" aria-hidden="true">${METRIC_ICONS.visibility}</span>

@@ -1,7 +1,19 @@
 import { defineConfig, loadEnv } from "vite";
+import { readFileSync } from "node:fs";
 import { toPhotoPayload as toPexelsPayload } from "./api/pexels.js";
 import { lightningResponse } from "./api/xweather-lightning.js";
 import { cloudsResponse } from "./api/openweather-clouds.js";
+
+/* Preview exercises exactly the version-controlled Vercel production headers.
+ * Dev remains unconstrained for Vite HMR; no header is substituted at deploy. */
+const deploymentConfig = JSON.parse(
+  readFileSync(new URL("./vercel.json", import.meta.url), "utf8"),
+);
+const productionHeaders = Object.fromEntries(
+  deploymentConfig.headers
+    .find(({ source }) => source === "/(.*)")
+    .headers.map(({ key, value }) => [key, value]),
+);
 
 const XWEATHER_LIGHTNING_ENDPOINT = "/api/xweather-lightning";
 const OPENWEATHER_CLOUDS_ENDPOINT = "/api/openweather-clouds";
@@ -82,6 +94,7 @@ function pexelsDevProxy(apiKey) {
       try {
         const r = await fetch(`https://api.pexels.com/v1/photos/${idParam}`, {
           headers: { Authorization: apiKey, Accept: "application/json" },
+          redirect: "error",
           signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
         });
         if (r.status === 404) return sendJson(res, 404, { error: "not_found" });
@@ -119,6 +132,7 @@ function pexelsDevProxy(apiKey) {
     try {
       const r = await fetch(upstream, {
         headers: { Authorization: apiKey, Accept: "application/json" },
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
       if (r.status === 429) {
@@ -191,6 +205,9 @@ function httpsOnly(value) {
 }
 
 function finiteOrNull(value, limit) {
+  if (typeof value !== "number" && (typeof value !== "string" || value.trim() === "")) {
+    return null;
+  }
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
@@ -254,6 +271,7 @@ function placesDevProxy(apiKey) {
             new URLSearchParams({ maxWidthPx: String(maxWidthPx), skipHttpRedirect: "true" }),
           {
             headers: { "X-Goog-Api-Key": apiKey, Accept: "application/json" },
+            redirect: "error",
             signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
           },
         );
@@ -298,6 +316,7 @@ function placesDevProxy(apiKey) {
           "X-Goog-FieldMask": PLACES_FIELD_MASK,
         },
         body: JSON.stringify(body),
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
       if (r.status === 429) {
@@ -413,6 +432,7 @@ function mapillaryDevProxy(token) {
           }),
         {
           headers: { Authorization: `OAuth ${token}`, Accept: "application/json" },
+          redirect: "error",
           signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
         },
       );
@@ -556,6 +576,7 @@ export default defineConfig(({ mode }) => {
       xweatherLightningDevProxy(xweatherId, xweatherSecret),
       openWeatherCloudsDevProxy(openWeatherKey),
     ],
+    preview: { headers: productionHeaders },
     build: {
       outDir: "../dist",
       emptyOutDir: true,

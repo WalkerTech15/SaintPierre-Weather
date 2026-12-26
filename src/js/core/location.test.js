@@ -3,6 +3,7 @@ import { state } from "./state.js";
 import {
   locAccessibleName,
   locHierarchyLabel,
+  locForecastPointLabel,
   kindLabel,
   locKindLabel,
   flagsHtml,
@@ -434,5 +435,34 @@ describe("every location type reports its own label, never the City default", ()
   it("carries no country flag for a body of water", () => {
     state.lang = "en";
     expect(flagsHtml({ kind: "ocean", waterKind: "sea", cc: "", name: { en: "Med" } })).toBe("");
+  });
+});
+
+describe("locForecastPointLabel", () => {
+  it("names the curated capital only at its matching forecast coordinates", () => {
+    state.lang = "en";
+    expect(locForecastPointLabel({ ...FRANCE, lat: 48.8566, lon: 2.3522 })).toBe(
+      "Forecast point: Paris (not the whole area)",
+    );
+    expect(locForecastPointLabel({ ...FRANCE, lat: 46.5, lon: 2.5 })).toBe(
+      "Forecast point: 46.50°, 2.50° (not the whole area)",
+    );
+  });
+
+  it("qualifies geographic regions and missing coordinates without guessing", () => {
+    state.lang = "en";
+    expect(locForecastPointLabel({ ...TEXAS, lat: 30, lon: -97 })).toContain("30.00°, -97.00°");
+    expect(locForecastPointLabel(FRANCE)).toBe(
+      "Forecast for one selected point, not the whole area",
+    );
+    expect(locForecastPointLabel(PARIS)).toBe("");
+  });
+
+  it.each(["en", "fr", "es", "vi"])("localizes the point warning in %s", (lang) => {
+    state.lang = lang;
+    const label = locForecastPointLabel({ ...FRANCE, lat: 48.8566, lon: 2.3522 });
+    expect(label).toContain(lang === "es" ? "París" : "Paris");
+    expect(label).not.toContain("{point}");
+    expect(label).not.toBe("forecastPoint");
   });
 });

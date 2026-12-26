@@ -238,8 +238,10 @@ export const ES = {
 
   insights: "Análisis del tiempo",
   insightUvTitle: "Protección solar",
-  insightUvLow: "El índice UV es bajo hoy: no hace falta protector solar para salidas cortas.",
-  insightUvHigh: "UV fuerte hacia el mediodía. Se recomienda protector solar y gafas de sol.",
+  insightUvLow:
+    "El índice UV máximo previsto del día es inferior a 3. Considera protegerte si tienes la piel sensible o una exposición prolongada.",
+  insightUvHigh:
+    "El índice UV máximo previsto del día es de 3 o más. Busca sombra, usa ropa protectora y gafas de sol, y aplícate protector solar.",
   insightWindTitle: "Viento",
   insightWindCalm: "Viento en calma todo el día: perfecto para ir en bici o hacer un picnic.",
   insightWindStrong: "Se esperan rachas de viento. Asegura los objetos sueltos en el exterior.",
@@ -503,9 +505,9 @@ export const ES = {
     "Tu ubicación solo se usa después de que concedas el permiso, para mostrar el tiempo local. Las coordenadas necesarias pueden enviarse a los servicios meteorológicos o de geocodificación que utiliza la aplicación. Saint-Pierre Weather no dispone de una base de datos de cuentas de usuario.",
   aboutEduNote:
     "Saint-Pierre Weather es un proyecto escolar con fines educativos y no sustituye a los servicios meteorológicos oficiales.",
-  feat1T: "Datos precisos",
+  feat1T: "Datos y modelos meteorológicos",
   feat1X:
-    "Usamos fuentes de datos fiables y modelos meteorológicos avanzados para garantizar la precisión.",
+    "Utilizamos fuentes de datos y modelos meteorológicos reconocidos. Las condiciones y previsiones pueden diferir del tiempo real.",
   feat2T: "Actualizaciones periódicas",
   feat2X:
     "Las condiciones meteorológicas se actualizan con regularidad para ofrecer información reciente.",
@@ -542,6 +544,7 @@ export const ES = {
   srcEsri: "Imágenes de satélite de alta resolución.",
   srcMaptiler: "Teselas de mapas vectoriales y geocodificación (estilo híbrido de satélite).",
   srcPexels: "Fotografía gratuita de lugares y sitios emblemáticos.",
+  srcUnsplash: "Fotografías de monumentos verificadas, con crédito en cada imagen.",
   srcBigdatacloud: "Geocodificación inversa alternativa para identificar una ubicación.",
   srcWikimedia: "Fotos de lugares con licencia libre, con crédito en cada imagen.",
   srcOpenWeather: "Nubosidad para la capa Nubes del mapa.",
@@ -579,15 +582,15 @@ export const ES = {
     "Sí. Haz clic o toca un punto del mapa para identificar el lugar más cercano y ver su tiempo.",
   faqDataQ: "¿Son oficiales las alertas meteorológicas?",
   faqDataA:
-    "No. Saint-Pierre Weather es un proyecto escolar y no sustituye a los avisos meteorológicos oficiales.",
+    "La aplicación muestra los avisos oficiales del Servicio Meteorológico Nacional de Estados Unidos cuando hay cobertura disponible. Las recomendaciones basadas en pronósticos no son avisos oficiales; consulta siempre a tu autoridad meteorológica local.",
   privacyTitle: "Privacidad",
   privacySub: "Una explicación clara de la información que Saint-Pierre Weather usa y almacena.",
   privacyLocalT: "Guardado en este dispositivo",
   privacyLocalX:
-    "Tus preferencias de visualización y tus favoritos permanecen en este navegador. Las búsquedas recientes solo se guardan si activas esa opción.",
+    "Las preferencias de visualización, los favoritos, las opciones de comparación, el último lugar seleccionado manualmente y los avisos de la aplicación se guardan en este navegador. Las búsquedas recientes solo se guardan si activas esa opción. Una ubicación autorizada puede reutilizarse durante 30 minutos mientras siga concedido el permiso; borrar los datos de la aplicación la elimina.",
   privacyLocationT: "Tu ubicación",
   privacyLocationX:
-    "Tu posición solo se usa después de que el navegador conceda el permiso. Puedes cambiar ese permiso en los ajustes del navegador.",
+    "La ubicación de tu dispositivo solo se utiliza con tu permiso. Las coordenadas de los lugares seleccionados, las búsquedas y las solicitudes necesarias de mapas, meteorología y fotos pueden enviarse a los proveedores externos indicados en las fuentes de datos de la página Acerca de. Puedes retirar el permiso en los ajustes del navegador.",
   privacyAccountsT: "Sin cuenta de usuario",
   privacyAccountsX:
     "Saint-Pierre Weather no requiere una cuenta ni dispone de una base de datos de perfiles de usuario.",
@@ -597,7 +600,7 @@ export const ES = {
   privacyKicker: "Tu privacidad de un vistazo",
   privacyPromiseT: "Sin cuenta. Sin perfil de usuario.",
   privacyPromiseX:
-    "Saint-Pierre Weather solo almacena las preferencias que decides conservar en este navegador.",
+    "Las preferencias, los favoritos y las búsquedas recientes opcionales se guardan en este navegador. Las solicitudes a proveedores externos y al servicio de alojamiento pueden comunicarles tu dirección IP y los datos solicitados según sus políticas de privacidad.",
   privacyRecentsT: "Búsquedas recientes",
   privacyRecentsX:
     "Las ubicaciones recientes son opcionales, se limitan a cinco lugares y se pueden borrar en cualquier momento.",
@@ -616,6 +619,12 @@ export const ES = {
   themeSub: "Personaliza el aspecto de la interfaz.",
   themeLight: "Claro",
   themeDark: "Oscuro",
+  themeCharcoal: "Antracita",
+  forecastPoint: "Punto del pronóstico: {point} (no toda la zona)",
+  forecastPointUnknown: "Pronóstico para un punto seleccionado, no toda la zona",
+  uvDailyPeak: "Índice UV máximo del día",
+  uvUnavailable:
+    "Pronóstico UV no disponible; consulta las recomendaciones meteorológicas locales.",
   themeSystem: "Sistema",
   setTime: "Hora",
   setTimeSub: "Elige cómo se muestra el reloj local.",

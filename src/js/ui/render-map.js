@@ -13,6 +13,7 @@ import {
   locRegion,
   locCountry,
   locKindLabel,
+  locForecastPointLabel,
   flagsHtml,
   localText,
 } from "../core/location.js";
@@ -190,15 +191,17 @@ function sheetHandleHtml() {
 }
 
 function panelPeekHtml(loc, wx) {
+  const point = locForecastPointLabel(loc);
   return `<div class="map-panel-peek">
-      <span>${esc(locName(loc))}</span>
-      <b>${fmtTemp(wx.current.temp)}${tempUnit()}</b>
+      <div class="map-panel-peek-copy"><span>${esc(locName(loc))}</span>${point ? `<small>${esc(point)}</small>` : ""}${state.isDemo ? `<small>${esc(t("favUnavailable"))}</small>` : ""}</div>
+      <b>${state.isDemo ? "—" : `${fmtTemp(wx.current.temp)}${tempUnit()}`}</b>
     </div>`;
 }
 
 function weatherPanelHtml(loc, wx) {
   const c = wx.current;
   const favorite = isFav(loc);
+  const point = locForecastPointLabel(loc);
   return `
     ${sheetHandleHtml()}
     ${panelPeekHtml(loc, wx)}
@@ -230,6 +233,7 @@ function weatherPanelHtml(loc, wx) {
           </button>
         </div>
       </div>
+      ${point ? `<p class="map-forecast-point">${esc(point)}</p>` : ""}
       ${geoIdentityHtml(loc)}
       ${locPhotoHtml(loc, "map-panel-photo")}
       <div class="map-panel-current">
@@ -253,16 +257,19 @@ function weatherPanelHtml(loc, wx) {
 function popularHtml() {
   return `
     <h2 class="info-title" id="mapPopularTitle">${t("popularTitle")}</h2>
+    ${popularCache?.some((item) => !Number.isFinite(item.temp) || item.code == null) ? `<p class="section-sub">${esc(t("favUnavailable"))}</p>` : ""}
     <div class="map-popular-list">${(popularCache || [])
-      .map(
-        (item) => `<button class="map-popular-place" data-loc="${esc(item.loc.id)}" type="button"
-          aria-label="${esc(`${locName(item.loc)}, ${fmtTemp(item.temp)}${tempUnit()}`)}">
+      .map((item) => {
+        const available = Number.isFinite(item.temp) && item.code != null;
+        const reading = available ? `${fmtTemp(item.temp)}${tempUnit()}` : t("favUnavailable");
+        return `<button class="map-popular-place" data-loc="${esc(item.loc.id)}" type="button"
+          aria-label="${esc(`${locName(item.loc)}, ${reading}`)}">
           ${flagsHtml(item.loc, "small")}
           <b>${esc(locName(item.loc))}</b>
-          <span>${fmtTemp(item.temp)}${tempUnit()}</span>
-          ${weatherIcon(wmo(item.code).icon, item.isDay)}
-        </button>`,
-      )
+          <span>${available ? esc(reading) : "—"}</span>
+          ${available ? weatherIcon(wmo(item.code).icon, item.isDay) : ""}
+        </button>`;
+      })
       .join("")}</div>`;
 }
 
@@ -283,8 +290,7 @@ export function showMapPanel() {
   if (showButton) showButton.hidden = true;
 }
 
-/* Close without the confirmation dialog — used when restoring `panel=0` from
-   a shared URL, where the user already made that choice once. */
+/* Hiding details is reversible and does not change location or weather data. */
 export function hideMapPanel() {
   const panel = $("#mapWeatherPanel");
   const showButton = $("#mapShowPanel");
@@ -429,16 +435,7 @@ export function renderMapInfo() {
     renderMapInfo();
   });
   $("#mapPanelShare")?.addEventListener("click", () => emit("map:share-requested"));
-  $("#mapPanelClose").addEventListener("click", async (event) => {
-    const accepted = await confirmAction({
-      title: t("hideMapDetailsTitle"),
-      message: t("hideMapDetailsMessage"),
-      confirmLabel: t("hideAction"),
-      cancelLabel: t("cancelAction"),
-      trigger: event.currentTarget,
-      danger: true,
-    });
-    if (!accepted) return;
+  $("#mapPanelClose").addEventListener("click", () => {
     hideMapPanel();
     showButton.focus();
     emit("map:panel", { open: false });

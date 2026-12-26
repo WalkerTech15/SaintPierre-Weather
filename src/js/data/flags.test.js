@@ -13,6 +13,7 @@ import {
   regionFlagSrc,
   countryFlagSrc,
   flagHtml,
+  flagImgTag,
   CA_CODE_TO_KEY,
 } from "./flags.js";
 import { COUNTRY_FLAG_CODES } from "./country-flag-codes.js";
@@ -92,6 +93,18 @@ describe("country flags — complete local coverage", () => {
     for (const code of COUNTRY_FLAG_CODES) {
       expect(existsSync(join(COUNTRY_ASSET_DIR, `${code}.svg`)), code).toBe(true);
     }
+  });
+
+  it("renders escaped flag attributes without inline script handlers", () => {
+    for (const markup of [
+      flagHtml("PL", "", "fr"),
+      flagImgTag("/a.svg", '<img onerror="x">', '"escape'),
+    ]) {
+      expect(markup).toContain("data-flag-fallback");
+      expect(markup).not.toContain(' onerror="');
+    }
+    expect(flagImgTag('/a.svg" onerror="x', "<unsafe>", '"escape')).toContain("&quot;");
+    expect(flagHtml("<>")).toContain("&lt;&gt;");
   });
 
   it("uses images for known codes and keeps the text fallback for unknown codes", () => {

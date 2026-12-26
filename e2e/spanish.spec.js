@@ -7,7 +7,7 @@
  * English function words. Spanish is compared with what French and English do,
  * so neither of those two moves.
  */
-import { test, expect, installMocks, json } from "./mocks.js";
+import { test, expect, installMocks } from "./mocks.js";
 import { I18N } from "../src/js/data/translations.js";
 import { WMO } from "../src/js/data/weather-codes.js";
 import { PLACE_TEXT_ES } from "../src/js/data/place-text-es.js";
@@ -320,18 +320,16 @@ test.describe("Español, weather, forecast and photos", () => {
     }
   });
 
-  test("a stock photo, its credit and its provenance label are Spanish", async ({ page }) => {
+  test("an unverified stock photo stays on the Spanish fallback", async ({ page }) => {
     await open(page);
     await search(page, "Reykjavik");
     await page.locator("#searchResults .search-item", { hasText: "Reykjavik" }).first().click();
     await expect(page.locator("#heroCityName")).toContainText("Reykjavik");
-    const slot = page.locator("#heroLandmark .loc-photo");
-    await expect(slot).toHaveClass(/has-photo/);
-    const credit = page.locator(".hero .loc-credit");
-    await expect(credit).toHaveCount(1);
-    await expect(credit).toContainText("Pexels ↗");
-    await expect(credit).toHaveAttribute("aria-label", /Foto/);
-    await expect(credit).toHaveAttribute("aria-label", /Pexels/);
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
+    await expect(page.locator(".hero .loc-credit")).toHaveCount(0);
     expect(await leaks(page, ".hero")).toEqual([]);
   });
 
@@ -357,7 +355,9 @@ test.describe("Español, weather, forecast and photos", () => {
   });
 
   test("no photo: the fallback carries no English", async ({ page }) => {
-    await open(page, { photoProxy: (route) => route.fulfill(json({ photo: null, photos: [] })) });
+    await open(page);
+    await page.route("**/assets/reviewed-photos/*.*", (route) => route.abort());
+    await page.reload();
     await expect(page.locator("#heroLandmark .loc-photo")).not.toHaveClass(/loading/);
     expect(await leaks(page, ".hero")).toEqual([]);
   });
@@ -487,20 +487,20 @@ test.describe("Español, toasts, dialogs and device location", () => {
     await expect(page.locator("#toast")).toBeHidden();
   });
 
-  test("the hide-panel confirmation names its question and both buttons in Spanish", async ({
+  test("the map details can be hidden and restored in Spanish without prompting", async ({
     page,
   }) => {
     await open(page);
     await go(page, "map");
-    await page.locator("#mapPanelClose").click();
-    const dialog = page.locator("#confirmDialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText("¿Ocultar el panel del tiempo?");
-    await expect(dialog).toContainText("Ocultar panel");
-    await expect(dialog).toContainText("Cancelar");
-    expect(await leaks(page, "#confirmDialog")).toEqual([]);
-    await dialog.getByRole("button", { name: "Cancelar" }).click();
-    await expect(dialog).toBeHidden();
+    const close = page.locator("#mapPanelClose");
+    await expect(close).toHaveAccessibleName("Ocultar los detalles del tiempo");
+    await close.click();
+    await expect(page.locator("#confirmDialog")).toBeHidden();
+    const show = page.locator("#mapShowPanel");
+    await expect(show).toHaveAccessibleName("Mostrar detalles");
+    await expect(show).toBeFocused();
+    await show.click();
+    await expect(close).toBeFocused();
   });
 
   test("recent locations: the off, empty and clear states are Spanish", async ({ page }) => {

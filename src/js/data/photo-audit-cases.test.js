@@ -3,7 +3,11 @@ import { MAJOR_CITIES, MAJOR_CITY_KEYS } from "./major-cities.js";
 import { LOCATIONS, findLocations } from "./locations.js";
 
 const normalize = (value) =>
-  value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 
 describe("photo audit inventory", () => {
   it("covers every country represented by the major-city catalog", () => {
@@ -29,7 +33,9 @@ describe("photo audit inventory", () => {
 
   it("keeps the reviewed Lourdes image tied to Lourdes and its source", () => {
     const lourdes = LOCATIONS.find((location) => location.id === "lourdes");
-    expect(lourdes?.landmark?.img).toContain("images.unsplash.com/photo-1641070496002-8077aefba51c");
+    expect(lourdes?.landmark?.img).toContain(
+      "images.unsplash.com/photo-1641070496002-8077aefba51c",
+    );
     expect(lourdes?.landmark?.photo).toMatchObject({
       source: "unsplash",
       photographer: "Nick Castelli",

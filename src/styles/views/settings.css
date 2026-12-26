@@ -53,7 +53,7 @@
   gap: var(--s-2);
 }
 .theme-tiles {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
 }
 .set-tile {
   position: relative;
@@ -62,8 +62,8 @@
   gap: 10px;
   padding: 16px;
   border-radius: var(--r-sm);
-  background: var(--bg);
-  border: 1.5px solid var(--border);
+  background: var(--surface-subtle);
+  border: 1px solid var(--control-border);
   font-size: 14px;
   text-align: left;
   transition:
@@ -72,10 +72,10 @@
     transform 0.2s var(--ease);
 }
 .set-tile:hover {
-  transform: translateY(-1px);
+  border-color: var(--focus-ring);
 }
 .set-tile[aria-checked="true"] {
-  border-color: var(--primary);
+  border-color: var(--focus-ring);
   background: var(--primary-soft);
 }
 .set-tile .flag {
@@ -154,6 +154,13 @@
 .tprev-dark i {
   background: #475569;
 }
+.tprev-charcoal {
+  background: #1d2023;
+  color: #f1f5f9;
+}
+.tprev-charcoal i {
+  background: #62676d;
+}
 /* Clean vertical light/dark split — two solid halves, not a diagonal
    gradient. A shallow-angle gradient behind the emoji used to render as
    overlapping dark slivers at the seam; flat halves have no seam artefact
@@ -199,7 +206,7 @@
   padding: 14px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface-subtle);
 }
 
 /* The Time card only holds one chip group and one toggle row, so the same
@@ -236,11 +243,11 @@
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  background: var(--bg);
+  background: var(--surface-subtle);
 }
 .set-provider-option.is-current {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, var(--bg));
+  border-color: var(--focus-ring);
+  background: var(--primary-soft);
 }
 .set-provider-radio {
   display: grid;
@@ -252,13 +259,13 @@
   border-radius: 50%;
 }
 .is-current .set-provider-radio {
-  border-color: var(--primary);
+  border-color: var(--focus-ring);
 }
 .is-current .set-provider-radio span {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--focus-ring);
 }
 .set-provider-copy,
 .set-provider-name {
@@ -283,7 +290,7 @@
   padding: 0 8px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--surface-subtle);
   color: var(--text-2);
   font-size: 11px;
   font-weight: 600;
@@ -312,7 +319,7 @@
   padding: 14px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface-subtle);
 }
 .notif-item .metric-ico {
   flex-shrink: 0;
@@ -345,16 +352,14 @@
   border-radius: var(--r-sm);
   text-align: left;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--surface-subtle);
   transition:
     border-color 0.2s,
     transform 0.2s var(--ease),
     box-shadow 0.2s;
 }
 .priv-tile:hover {
-  border-color: rgb(37, 99, 235, 0.4);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--focus-ring);
 }
 .priv-tile .metric-ico {
   flex-shrink: 0;

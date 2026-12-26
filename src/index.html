@@ -5,8 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Saint-Pierre Weather — Weather Dashboard</title>
     <meta name="description" content="Saint-Pierre Weather — a modern weather platform." />
-    <link rel="preconnect" href="https://rsms.me/" />
-    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <link
+      rel="preload"
+      href="/assets/fonts/inter-v21-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/fonts/inter-v21.css" />
     <link rel="icon" type="image/svg+xml" href="/assets/saint-pierre-weather-mark.svg" />
     <link rel="stylesheet" href="/styles/main.css" />
   </head>
@@ -285,6 +291,9 @@
                   <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" />
                 </svg>
                 <span data-i18n="themeDark">Dark</span>
+              </button>
+              <button role="menuitemradio" aria-checked="false" data-theme="charcoal" tabindex="-1">
+                <span aria-hidden="true">◐</span><span data-i18n="themeCharcoal">Charcoal</span>
               </button>
               <button role="menuitemradio" aria-checked="false" data-theme="system" tabindex="-1">
                 <svg
@@ -1552,15 +1561,18 @@
             <span class="privacy-kicker" data-i18n="privacyKicker">Your privacy at a glance</span>
             <h2 data-i18n="privacyPromiseT">No account. No user profile.</h2>
             <p data-i18n="privacyPromiseX">
-              Saint-Pierre Weather stores only the preferences you choose to keep in this browser.
+              Preferences, favorites and optional recent searches are stored in this browser.
+              Requests to external data providers and the hosting service may expose your IP address
+              and requested data under their own privacy policies.
             </p>
           </article>
           <div class="privacy-grid">
             <article class="card policy-card">
               <h2 data-i18n="privacyLocationT">Your location</h2>
               <p data-i18n="privacyLocationX">
-                Your position is used only after your browser gives permission. You can change that
-                permission in your browser settings.
+                Device location is used only with your permission. Selected coordinates, search
+                terms and necessary weather, map and photo requests may be sent to external
+                providers. You can revoke location permission in browser settings.
               </p>
             </article>
             <article class="card policy-card">
@@ -1915,6 +1927,10 @@
                     >
                       <path d="m5 12 5 5 9-10" /></svg
                   ></span>
+                </button>
+                <button class="set-tile theme" role="radio" data-theme="charcoal">
+                  <span class="tprev tprev-charcoal" aria-hidden="true">◐<i></i><i></i></span>
+                  <b data-i18n="themeCharcoal">Charcoal</b>
                 </button>
                 <button class="set-tile theme" role="radio" data-theme="system">
                   <span class="tprev tprev-sys" aria-hidden="true">

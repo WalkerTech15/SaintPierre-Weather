@@ -12,7 +12,6 @@ import { fmtTemp, tempUnit } from "../core/units.js";
 import { weatherIcon } from "../data/icons.js";
 import { wmo, wxDesc } from "../data/weather-codes.js";
 import { fetchForecast } from "../weather/weather-provider.js";
-import { demoWeather } from "../weather/weather-demo.js";
 import { reverseGeocode } from "../services/geocoding-api.js";
 import { showUserLocation } from "./map.js";
 import { locName, locRegion, locCountry } from "../core/location.js";
@@ -39,12 +38,15 @@ export async function applyGeoSuccess(lat, lon, info, opts = {}) {
   if (acc != null) showUserLocation(lat, lon, acc); /* Google-style blue dot + accuracy ring */
   if (recenter) {
     await selectLocation(loc); /* move map, marker/popup, weather, hero — no pin blink */
-    geoState.wx = state.wx; /* reuse the just-fetched weather for the card */
+    geoState.wx = state.isDemo
+      ? null
+      : state.wx; /* never present sample readings as local weather */
+    geoState.wxUnavailable = state.isDemo;
   } else {
     try {
       geoState.wx = await fetchForecast(loc);
     } catch {
-      geoState.wx = demoWeather(loc);
+      geoState.wxUnavailable = true;
     }
   }
   renderSidePos();
@@ -74,17 +76,17 @@ export function locateMe(recenter = true) {
     );
 
   const finish = async (pos) => {
-      if (requestId !== locateRequestId) return;
-      const { latitude: lat, longitude: lon, accuracy } = pos.coords;
-      let info = {};
-      try {
-        info = await reverseGeocode(lat, lon);
-      } catch {
-        /* coords shown instead */
-      }
-      if (requestId === locateRequestId)
-        await applyGeoSuccess(lat, lon, info, { persist: true, acc: accuracy, recenter });
-    };
+    if (requestId !== locateRequestId) return;
+    const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+    let info = {};
+    try {
+      info = await reverseGeocode(lat, lon);
+    } catch {
+      /* coords shown instead */
+    }
+    if (requestId === locateRequestId)
+      await applyGeoSuccess(lat, lon, info, { persist: true, acc: accuracy, recenter });
+  };
 
   requestPosition(true)
     .catch((err) => {
@@ -104,18 +106,30 @@ export function locateMe(recenter = true) {
 }
 
 export async function initGeo() {
-  /* fresh cached fix → no permission prompt, no geolocation call at all */
-  const c = getJSON(KEYS.geo, null);
-  if (c && Date.now() - c.at < GEO_FIX_TTL_MS) {
-    applyGeoSuccess(c.lat, c.lon, c, { acc: c.acc });
-    return;
-  }
+  // Check current permission before using a previously cached position.
+  // Revoking permission must not silently trigger new requests for that fix.
   let perm = "prompt";
   try {
     perm = (await navigator.permissions.query({ name: "geolocation" })).state;
   } catch {
     /* Permissions API unavailable — treat as "prompt" */
   }
+  const c = getJSON(KEYS.geo, null);
+  const age = Date.now() - c?.at;
+  if (
+    perm === "granted" &&
+    c &&
+    Number.isFinite(c.lat) &&
+    Number.isFinite(c.lon) &&
+    Math.abs(c.lat) <= 90 &&
+    Math.abs(c.lon) <= 180 &&
+    age >= 0 &&
+    age < GEO_FIX_TTL_MS
+  ) {
+    applyGeoSuccess(c.lat, c.lon, c, { acc: c.acc });
+    return;
+  }
+  if (c) setJSON(KEYS.geo, null);
   if (perm === "granted") locateMe(false); /* already allowed — refresh card, don't hijack view */
   else if (perm === "denied") {
     geoState.status = "denied";
@@ -139,7 +153,9 @@ export function renderSidePos() {
     nameEl.textContent = [locName(loc), locRegion(loc), locCountry(loc)].filter(Boolean).join(", ");
     wxEl.innerHTML = geoState.wx
       ? `${weatherIcon(wmo(geoState.wx.current.code).icon, geoState.wx.current.isDay)} <b>${fmtTemp(geoState.wx.current.temp)}${tempUnit()}</b> · ${wxDesc(geoState.wx.current.code, state.lang)}`
-      : "…";
+      : geoState.wxUnavailable
+        ? t("favUnavailable")
+        : "…";
     body.onclick = () => {
       selectLocation(loc);
       switchView("home");

@@ -22,14 +22,8 @@ import { reverseGeocodeLocation } from "../services/geocoding-api.js";
    the reverse-geocoder independently agrees on the place identity. */
 function curatedMatch(lat, lon, info) {
   const nameValues =
-    typeof info?.name === "string"
-      ? [info.name]
-      : [info?.name?.en, info?.name?.fr];
-  const names = new Set(
-    nameValues
-      .filter(Boolean)
-      .map((value) => normalize(value)),
-  );
+    typeof info?.name === "string" ? [info.name] : [info?.name?.en, info?.name?.fr];
+  const names = new Set(nameValues.filter(Boolean).map((value) => normalize(value)));
   if (!names.size || !info?.cc) return null;
   return (
     LOCATIONS.find((candidate) => {

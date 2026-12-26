@@ -5,15 +5,9 @@
   top: 0;
   z-index: 100;
   height: var(--topnav-h);
-  background: rgb(248, 250, 252, 0.82);
-  -webkit-backdrop-filter: saturate(1.6) blur(16px);
-  backdrop-filter: saturate(1.6) blur(16px);
+  background: var(--card);
   border-bottom: 1px solid var(--border);
 }
-body[data-theme="dark"] .topnav {
-  background: rgb(10, 20, 40, 0.85);
-}
-
 /* Three named groups (start/center/end) instead of one flat flex row, so
    desktop can lay them out on a symmetric grid (below) while narrow/drawer
    widths keep the simpler, already-tested flex behavior unchanged. */
@@ -38,28 +32,40 @@ body[data-theme="dark"] .topnav {
   min-width: 0;
 }
 
-/* ≥1400px: a true 3-column grid so the search
-   bar is centered against the FULL bar width, not just the leftover space
-   between two differently-sized side groups (that asymmetry — logo ~180px
-   vs. mode+theme+lang ~300px — is what made the search bar look off-center).
-   Both outer tracks share the identical minmax(), so they always resolve to
-   the same pixel width as each other regardless of their real content size,
-   which is what keeps the center track (and the search bar inside it)
-   genuinely centered whenever there is room. The outer tracks floor at their
-   content's own size (`auto`), not a fixed 280px: below 1400px, the action
-   group needs more room than the symmetric tracks can provide. At those
-   widths, the flex layout keeps the search centered in the usable space and
-   lets it shrink before it can overlap a control. */
-@media (min-width: 1400px) {
+/* Keep the search on the viewport centerline at every desktop width.
+   The equal outer tracks reserve room for the larger actions group;
+   constrained desktop widths use a compact mode and narrower search. */
+@media (min-width: 901px) {
   .topnav-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 520px) minmax(0, 1fr);
-    max-width: 1440px;
+    grid-template-columns: minmax(0, 1fr) clamp(128px, calc(100vw - 800px), 640px) minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1520px;
     margin-inline: auto;
   }
-
   .topnav-center {
     justify-content: center;
+  }
+  .topnav-inner .topnav-actions {
+    gap: 8px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .topnav-inner {
+    padding-inline: 20px;
+    gap: 12px;
+  }
+  .topnav-actions #modeToggle button {
+    padding-inline: 8px;
+  }
+  .topnav-actions .lang-btn {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1450px) {
+  .topnav-actions #modeToggle button {
+    padding-inline: 11px;
   }
 }
 
@@ -71,11 +77,6 @@ body[data-theme="dark"] .topnav {
   color: var(--text);
   flex-shrink: 0;
 }
-/* Saint-Pierre Weather wordmark (webp, ~40 KB) and its compact mark (svg,
-   <1 KB). The mark replaces the wordmark on phones and in the expanded map
-   (responsive.css / map.css); only one of the two is ever displayed. The
-   wordmark's navy lettering disappears on the dark navy bar, so in the dark
-   theme both sit on a soft white plate. */
 .brand-logo {
   display: block;
   width: auto;
@@ -92,7 +93,6 @@ body[data-theme="dark"] .brand-logo {
   border-radius: 12px;
   background: rgb(241, 245, 249, 0.94);
 }
-
 .topnav-actions {
   display: flex;
   align-items: center;
@@ -109,8 +109,8 @@ body[data-theme="dark"] .brand-logo {
 .topnav-actions .icon-btn {
   height: 44px;
   min-width: 44px;
-  border-radius: 16px;
-  border-color: var(--border);
+  border-radius: var(--r-sm);
+  border-color: var(--control-border);
 }
 
 /* The language button's flag emoji + bold "FR"/"EN" code read as visually
@@ -139,14 +139,6 @@ body[data-theme="dark"] .brand-logo {
 #modeToggle,
 #modeToggleSide {
   border-radius: 12px;
-}
-
-@media (min-width: 1400px) {
-  /* Keep the display-mode control between the search and theme controls,
-     with a little extra separation from the theme button. */
-  .topnav-actions #modeToggle {
-    margin-right: 8px;
-  }
 }
 
 #modeToggle button,
@@ -181,9 +173,10 @@ body[data-theme="dark"] .brand-logo {
   padding: 6px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-lg);
-  animation: panelIn 0.22s var(--ease); /* keyframe defined once in components/forms.css */
+  transform-origin: top right;
+  animation: panelIn var(--motion-base) var(--ease); /* keyframe defined once in components/forms.css */
 }
 .menu button {
   display: flex;
@@ -191,7 +184,7 @@ body[data-theme="dark"] .brand-logo {
   gap: 10px;
   width: 100%;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   font-size: 14px;
   font-weight: 500;
   text-align: left;

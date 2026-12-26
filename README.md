@@ -148,14 +148,13 @@ fired, and a byte offset.
 ## Environment configuration & API keys
 
 Copy `.env.local.example` to `.env.local` and fill in what you have —
-everything works with both blank (the app falls back to demo weather and a
-gradient/emoji visual instead of a real photo).
+the included reviewed photos need no provider credentials. Weather uses the public Open-Meteo API; the map requires its MapTiler key and unavailable forecasts are clearly marked.
 
 ```
 VITE_MAPTILER_KEY=       # map tiles + geocoding  — https://cloud.maptiler.com/account/keys/
-PEXELS_API_KEY=          # optional location photos — https://www.pexels.com/api/
-GOOGLE_PLACES_API_KEY=   # optional, most accurate photos — https://console.cloud.google.com/
-MAPILLARY_ACCESS_TOKEN=  # optional street-level photos — https://www.mapillary.com/dashboard/developers
+PEXELS_API_KEY=          # optional legacy candidate adapter — https://www.pexels.com/api/
+GOOGLE_PLACES_API_KEY=   # optional legacy candidate adapter — https://console.cloud.google.com/
+MAPILLARY_ACCESS_TOKEN=  # optional legacy street-photo adapter — https://www.mapillary.com/dashboard/developers
 ```
 
 ### The prefix is the security boundary
@@ -332,79 +331,47 @@ the session, and the chain falls through to the Wikimedia text search.
 > not add another street-level provider without reviewing its licence and its
 > attribution requirements first.
 
-#### The photo provider chain
+#### Reviewed photography and image accuracy
 
-Ordered by how well each source can **prove** the picture shows the selected
-place, not by how attractive it is (`services/photo-api.js`, `fetchBestPhoto`):
+Every one of the 34 built-in destinations has a manually reviewed, distinct
+photo. The ten featured countries use distinct scenic photographs
+rather than the same images used by their cities. Photos are pinned to source
+identities; countries and regions name the actual representative landscape or
+landmark, not the entire territory. The three cities named Paris have separate
+photographs and cannot inherit one another's image.
 
-| #   | Source                            | Provenance it can claim |
-| --- | --------------------------------- | ----------------------- |
-| 1   | **Curated verified image**        | exact                   |
-| 2   | **Google Places**                 | exact, or nearby        |
-| 3   | **Wikimedia Commons geosearch**   | exact                   |
-| 4   | **Mapillary**                     | nearby (always)         |
-| 5   | **Wikimedia Commons text search** | exact                   |
-| 6   | **Pexels**                        | exact                   |
-| 7   | Region, then country, photo       | regional / country      |
-| 8   | Neutral gradient/emoji            | —                       |
+The UI uses `fetchDisplayPhoto` in `services/photo-api.js`, not the legacy
+candidate-discovery chain:
 
-A step that finds nothing sufficiently relevant, or fails outright, falls
-through to the next. Nothing is ever displayed merely because a result
-existed.
+| Display tier       | Evidence required                                                                                                                                    |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exact              | Manually reviewed photograph of the named city or landmark with a matching catalog identity                                                          |
+| Regional / country | Reviewed, named landmark or landscape within the selected area; never claimed as the whole area                                                      |
+| Nearby             | Wikimedia photograph with corroborating place/scene description, actual coordinates within a bounded distance, and an identified author/open license |
+| No photo           | Flag or neutral location glyph; used when evidence is unavailable or unsatisfactory                                                                  |
 
-#### Provenance: what the visitor is told
+Unknown countries, ambiguous names, unnamed coordinates, oceans, portraits,
+artwork, conflict images, and generic stock or text-only matches are not
+presented as verified location photographs. Even a geotag does not establish
+what a photograph depicts; nearby photos are never called exact. The
+Pexels, Google Places and Mapillary server adapters remain available for
+controlled candidate evaluation and have their own tests, but automatic
+visitor-facing image loading does not call those APIs.
 
-These steps do not all make the same claim, so every photo carries a tier and
-the credit says which (`ui/photo-provenance.js`):
+**Performance:** Reviewed photos are stored locally as responsive WebP
+variants (160, 480, 960 and up to 1200 px, without upscaling). The browser
+chooses the correct width for the actual slot and device pixel density.
+The selected image begins loading alongside weather; off-screen cards load
+only as they approach the viewport. No API credentials, external CDN requests,
+or per-location photo searches are needed for the 34 reviewed destinations.
+If a reviewed image fails, the app keeps its flag/neutral fallback.
 
-| Tier         | Shown as                                                        | When                                                          |
-| ------------ | --------------------------------------------------------------- | ------------------------------------------------------------- |
-| **exact**    | no qualifier — just the source                                  | the photo is of the selected place                            |
-| **nearby**   | "Nearby · &lt;source&gt;", full sentence in the accessible name | a landmark inside the place, or a Mapillary frame taken at it |
-| **regional** | "&lt;Region&gt; · &lt;source&gt;"                               | the area fallback, at region level                            |
-| **country**  | "&lt;Country&gt; · &lt;source&gt;"                              | the area fallback, at country level                           |
-
-`exact` deliberately shows no qualifier: adding "exact photo" to the common
-case would be noise, and an absent qualifier already means "this is the
-place". The other three are always announced, in both languages, in the
-visible badge **and** in the link's accessible name — so a screen-reader user
-is told exactly what a sighted user reads.
-
-**Why the `nearby` tier exists.** Google's place photos are attached
-overwhelmingly to businesses and points of interest; administrative entities
-(a `locality`, an `administrative_area_level_1`, a `country`) very often carry
-no photos at all. Without a second tier, a city/region/country selection could
-get candidates back and still show nothing. A photo of the cathedral in a town
-is a useful picture _of_ that town — it is simply not the town itself, so it is
-ranked below every genuine match and labelled. Only genuinely civic or scenic
-Google types qualify (`tourist_attraction`, `museum`, `church`, `park`,
-`city_hall`, …); `establishment` and `point_of_interest` are deliberately
-excluded because Google attaches them to every business, which would make a
-hotel car park a "landmark".
-
-#### Known worldwide coverage limitations
-
-- **Countries named by an endonym.** A country has no distance gate (its
-  representative point is arbitrary), so it can only be confirmed by name. The
-  proxy requests Google's display name in the interface language, so this
-  normally matches; if Google answered "Ísland" for Iceland the candidate is
-  refused and the chain falls through. Refusing is deliberate — the
-  alternative is accepting a country entity on no evidence.
-- **Non-Latin-script place names** yield no comparable text tokens, so they
-  are confirmed by coordinate proximity alone. That works for Google and
-  Mapillary (both geotagged) but means a Commons/Pexels text search can rarely
-  confirm them.
-- **Oceans and seas** are never sent to Google (no ocean entity exists) or
-  Mapillary (no streets). They rely on Commons geosearch and text search.
-- **Regions, states and provinces** get no Mapillary tier and a wide (120 km)
-  Google landmark radius, so a regional photo is often a well-known landmark
-  somewhere in the region, labelled `nearby`.
-- **Small towns outside Mapillary's coverage** (much of rural Africa, Central
-  Asia and inland South America) will still reach the region/country fallback.
-  That is the honest outcome, and it is labelled.
-- Photo availability for any specific place cannot be asserted offline; the
-  test suite exercises the query construction and the matching rules, not
-  Google's or Mapillary's live coverage.
+Photograph sources, photographer names and individual licenses are recorded in
+[`public/assets/reviewed-photos/`](public/assets/reviewed-photos/README.md).
+The software license does not override the separate image licenses. The
+application displays appropriate source and regional/nearby attribution.
+Worldwide photographic coverage cannot be guaranteed: withholding an
+unverified image is preferable to showing the wrong place.
 
 `.env.local` is git-ignored (see `.gitignore`); only `.env.local.example`
 (placeholders, no real values) is committed.

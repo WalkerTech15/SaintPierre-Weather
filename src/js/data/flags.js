@@ -5,6 +5,7 @@
    dependency on app state (see core/location.js for the language-aware
    resolution built on top of this). */
 import { normalize } from "./locations.js";
+import { esc } from "../core/dom.js";
 import { COUNTRY_FLAG_CODES } from "./country-flag-codes.js";
 
 const _UJ = `
@@ -75,7 +76,7 @@ const REGION_FLAGS = {
 export function regionFlagHtml(rc, cls = "") {
   const body = REGION_FLAGS[rc];
   if (!body) return "";
-  return `<svg class="flag ${cls}" viewBox="0 0 24 18" aria-hidden="true">${body}<rect width="24" height="18" rx="2.5" fill="none" stroke="rgba(15,23,42,.14)" stroke-width="1"/></svg>`;
+  return `<svg class="flag ${esc(cls)}" viewBox="0 0 24 18" aria-hidden="true">${body}<rect width="24" height="18" rx="2.5" fill="none" stroke="rgba(15,23,42,.14)" stroke-width="1"/></svg>`;
 }
 
 /* High-quality regional flag system — real public-domain SVG assets
@@ -366,14 +367,26 @@ export function countryFlagSrc(cc) {
    set in CSS), accessible alt, lazy, and self-removing on load error so a broken
    image is never shown (the country flag + region text remain in the layout). */
 export function flagImgTag(src, alt, cls = "") {
-  const safeAlt = String(alt || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-  /* no `.flag` class here — sizing comes only from .location-flag-wrap so legacy
+  /* no `.flag` class here - sizing comes only from .location-flag-wrap so legacy
      fixed-width .flag rules can never squash the natural aspect ratio */
-  return `<img class="flag-img ${cls}" src="${src}" alt="${safeAlt}" loading="lazy" decoding="async" onerror="this.remove()">`;
+  return `<img class="flag-img ${esc(cls)}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" data-flag-fallback>`;
+}
+
+/* Image errors do not bubble. A single capturing listener covers existing and
+   future rendered flags without inline event-handler scripts. */
+export function bindFlagFallback(root = document) {
+  root.addEventListener(
+    "error",
+    (event) => {
+      if (
+        event.target instanceof HTMLImageElement &&
+        event.target.hasAttribute("data-flag-fallback")
+      ) {
+        event.target.remove();
+      }
+    },
+    true,
+  );
 }
 
 /* Accessible, language-aware alt text for a flag image (e.g. "FR flag" /
@@ -395,17 +408,12 @@ export function flagAlt(name, lang) {
 export function flagHtml(cc, cls = "", lang = "en") {
   const src = countryFlagSrc(cc);
   if (src) {
-    const safeAlt = String(flagAlt((cc || "").toUpperCase(), lang) || "")
-      .replace(/&/g, "&amp;")
-      .replace(/"/g, "&quot;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-    return `<img class="flag ${cls}" src="${src}" alt="${safeAlt}" loading="lazy" decoding="async" onerror="this.remove()">`;
+    return `<img class="flag ${esc(cls)}" src="${esc(src)}" alt="${esc(flagAlt(String(cc || "").toUpperCase(), lang))}" loading="lazy" decoding="async" data-flag-fallback>`;
   }
-  const body = FLAG_SVGS[cc];
+  const body = Object.hasOwn(FLAG_SVGS, cc) ? FLAG_SVGS[cc] : null;
   if (body) {
     /* rounded corners come from CSS clip-path — no per-instance <clipPath> ids */
     return `<svg class="flag ${cls}" viewBox="0 0 24 18" aria-hidden="true">${body}<rect width="24" height="18" rx="2.5" fill="none" stroke="rgba(15,23,42,.14)" stroke-width="1"/></svg>`;
   }
-  return `<span class="flag flag-txt ${cls}" aria-hidden="true">${(cc || "?").slice(0, 2)}</span>`;
+  return `<span class="flag flag-txt ${esc(cls)}" aria-hidden="true">${esc(String(cc || "?").slice(0, 2))}</span>`;
 }

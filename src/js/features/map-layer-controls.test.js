@@ -32,6 +32,7 @@ function fakeRow(scroll) {
     ...scroll,
     left,
     right,
+    style: { setProperty: vi.fn() },
     addEventListener: vi.fn(),
     querySelector: (selector) => {
       const target = selector.includes("left") ? left : right;
@@ -168,5 +169,6 @@ describe("updateMapLayerFades", () => {
     rows[0].scrollLeft = 120;
     updateMapLayerFades();
     expect(rows[0].left.on).toBe(true);
+    expect(rows[0].style.setProperty).toHaveBeenLastCalledWith("--map-layer-scroll", "120px");
   });
 });

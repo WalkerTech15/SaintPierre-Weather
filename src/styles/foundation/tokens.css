@@ -1,24 +1,26 @@
-/* Design tokens — 8pt spacing · Inter · radius 20–28 · soft shadows.
+/* Design tokens — 8pt spacing · Inter · restrained corners · soft shadows.
    Every color/spacing/radius value used anywhere else in the app should
    route through one of these custom properties. */
 
 :root {
   /* Color tokens */
-  --bg: #f8fafc;
+  --bg: #f5f7f9;
   --card: #ffffff;
-  --text: #0f172a;
-  /* Each grey is the lightest step that still reaches WCAG AA (4.5:1) where
-     it is actually used: --text-2 on every tinted surface it sits on (the
-     darkest being #e7eefb, 4.51:1) and --text-3 on white and --bg (4.76 /
-     4.55:1). They were #64748b / #94a3b8, which left secondary text at ~4.1
-     on tints and tertiary text at 2.56:1 on white. Both moved exactly one
-     notch darker, so text > text-2 > text-3 is still a three-step ladder. */
-  --text-2: #5e6d84;
-  --text-3: #64748b;
-  --border: rgb(15, 23, 42, 0.08);
-  --primary: #2563eb;
-  --primary-600: #1d4ed8;
-  --primary-soft: #eff4fe;
+  --surface-subtle: #f0f3f6;
+  --surface-hover: #e8edf2;
+  --surface-selected: #ffffff;
+  --control-border: #cbd4df;
+  --focus-ring: #3263a0;
+  --focus-halo: rgb(50, 99, 160, 0.19);
+  --text: #182332;
+  /* A readable three-step cool-neutral ink scale for data and metadata. */
+  --text-2: #4d5e71;
+  --text-3: #596a7d;
+  --border: rgb(36, 54, 74, 0.14);
+  --primary: #2f5f9f;
+  --primary-600: #264f86;
+  --primary-300: #80a5d2;
+  --primary-soft: #e9f0f8;
   --sky: #0284c7;
   --sky-soft: #e8f5fd;
   --amber: #d97706;
@@ -39,27 +41,28 @@
   /* Text-safe steps of the accents above. The fills are for icons and tints;
      small accent TEXT needs the darker (light theme) or lighter (dark theme)
      step to reach 4.5:1 on the surface it sits on. */
-  --ink-primary: #1d4ed8;
+  --ink-primary: #264f86;
   --ink-sky: #0369a1;
   --ink-emerald: #047857;
   --ink-amber: #b45309;
   --ink-rose: #be123c;
+  --ink-violet: #6d28d9;
   --ink-yellow: #854d0e;
 
   /* Chart ink — the axis tick labels are 12px SVG text, so they need 4.5:1 */
   --grid-line: #edf1f6;
-  --axis-ink: #64748b;
+  --axis-ink: #596a7d;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgb(15, 23, 42, 0.04), 0 2px 8px rgb(15, 23, 42, 0.04);
-  --shadow-md: 0 2px 4px rgb(15, 23, 42, 0.04), 0 12px 32px rgb(15, 23, 42, 0.08);
-  --shadow-lg: 0 4px 8px rgb(15, 23, 42, 0.05), 0 24px 56px rgb(15, 23, 42, 0.13);
+  --shadow-sm: 0 1px 2px rgb(20, 38, 58, 0.045);
+  --shadow-md: 0 3px 12px rgb(20, 38, 58, 0.08);
+  --shadow-lg: 0 8px 24px rgb(20, 38, 58, 0.13), 0 2px 5px rgb(20, 38, 58, 0.06);
 
   /* Radii */
-  --r-sm: 12px;
-  --r-md: 20px;
-  --r-lg: 24px;
-  --r-xl: 28px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-xl: 18px;
 
   /* Spacing (8pt) */
   --s-1: 8px;
@@ -82,7 +85,10 @@
   --font:
     "InterVariable", "InterVariable Fallback", "InterVariable Fallback Android", system-ui,
     -apple-system, "Segoe UI", sans-serif;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-panel: 240ms;
   --topnav-h: 72px;
 
   /* Notched-phone safe areas */
@@ -94,13 +100,19 @@
    (JS resolves "system" to a concrete light/dark value before setting it),
    not read directly from prefers-color-scheme in CSS. */
 body[data-theme="dark"] {
-  --bg: #0a1428;
-  --card: #112240;
-  --text: #f1f5f9;
-  --text-2: #b3c0d4; /* raised from #94A3B8 for readable secondary text on dark */
-  --text-3: #8b99ae; /* raised from #64748B for better muted-text contrast */
-  --border: rgb(148, 163, 184, 0.14);
-  --primary-soft: rgb(59, 130, 246, 0.16);
+  --bg: #111922;
+  --card: #18232f;
+  --surface-subtle: #202c39;
+  --surface-hover: #263545;
+  --surface-selected: #2d3e51;
+  --control-border: #44566a;
+  --focus-ring: #8eb6e6;
+  --focus-halo: rgb(142, 182, 230, 0.23);
+  --text: #eef3f8;
+  --text-2: #c0cbd7;
+  --text-3: #a5b4c3;
+  --border: rgb(166, 189, 213, 0.19);
+  --primary-soft: #263950;
   --sky-soft: rgb(2, 132, 199, 0.18);
   --amber-soft: rgb(217, 119, 6, 0.18);
   --emerald-soft: rgb(5, 150, 105, 0.18);
@@ -112,10 +124,23 @@ body[data-theme="dark"] {
   --ink-emerald: #6ee7b7;
   --ink-amber: #fcd34d;
   --ink-rose: #fda4af;
+  --ink-violet: #c4b5fd;
   --ink-yellow: #fde047;
-  --grid-line: #22304b;
-  --axis-ink: #8b99ae; /* was #64748b: 3.5:1 on the dark card, now 5.8:1 */
-  --shadow-sm: 0 1px 2px rgb(0, 0, 0, 0.25), 0 2px 8px rgb(0, 0, 0, 0.25);
-  --shadow-md: 0 2px 4px rgb(0, 0, 0, 0.3), 0 12px 32px rgb(0, 0, 0, 0.4);
-  --shadow-lg: 0 4px 8px rgb(0, 0, 0, 0.35), 0 24px 56px rgb(0, 0, 0, 0.5);
+  --grid-line: #354352;
+  --axis-ink: #a5b4c3;
+  --shadow-sm: 0 1px 2px rgb(0, 0, 0, 0.14);
+  --shadow-md: 0 3px 12px rgb(0, 0, 0, 0.24);
+  --shadow-lg: 0 8px 24px rgb(0, 0, 0, 0.35), 0 2px 5px rgb(0, 0, 0, 0.18);
+}
+
+body[data-theme="dark"][data-palette="charcoal"] {
+  --bg: #111315;
+  --card: #1d2023;
+  --surface-subtle: #25292e;
+  --surface-hover: #30353a;
+  --surface-selected: #343c45;
+  --control-border: #4b535d;
+  --primary-soft: #293747;
+  --border: rgb(210, 216, 222, 0.14);
+  --grid-line: #34383d;
 }

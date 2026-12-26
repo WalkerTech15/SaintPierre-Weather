@@ -107,6 +107,9 @@ function httpsOnly(value) {
 }
 
 function finiteOrNull(value, limit) {
+  if (typeof value !== "number" && (typeof value !== "string" || value.trim() === "")) {
+    return null;
+  }
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
@@ -154,6 +157,7 @@ function toPlacePayload(place) {
 function send(res, status, payload, { store = true } = {}) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  if (status === 429) res.setHeader("Retry-After", "60");
   /* A resolved photo URI is short-lived and licence-restricted — never let
      anything between here and the <img> retain a copy. */
   res.setHeader("Cache-Control", status === 200 && store ? "public, max-age=600" : "no-store");
@@ -176,6 +180,7 @@ async function resolvePhoto(res, key, rawName, rawWidth) {
       })}`,
       {
         headers: { "X-Goog-Api-Key": key, Accept: "application/json" },
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
     );
@@ -235,6 +240,7 @@ export default async function handler(req, res) {
         "X-Goog-FieldMask": FIELD_MASK,
       },
       body: JSON.stringify(body),
+      redirect: "error",
       signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (r.status === 429) return send(res, 429, { error: "rate_limited" });

@@ -93,21 +93,22 @@
    approved map mockup. Keep these overrides scoped to the filter row so the
    generic chip component remains unchanged everywhere else. */
 .map-filters .chip {
-  height: 42px;
-  padding: 0 16px;
-  border-color: rgb(148, 163, 184, 0.28);
-  border-radius: 9px;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 16px;
+  border-color: var(--control-border);
+  border-radius: var(--r-sm);
   background: var(--card);
-  box-shadow: 0 4px 12px rgb(15, 23, 42, 0.07);
+  box-shadow: none;
 }
 .map-filters .chip:not(.is-active):hover {
   border-color: var(--primary-300);
-  box-shadow: 0 6px 16px rgb(15, 23, 42, 0.1);
+  box-shadow: none;
 }
 .map-filters .chip.is-active {
   border-color: var(--primary);
   background: var(--primary);
-  box-shadow: 0 7px 16px rgb(37, 99, 235, 0.25);
+  box-shadow: none;
 }
 body[data-theme="dark"] .map-filters .chip {
   border-color: var(--border);
@@ -151,6 +152,7 @@ body[data-theme="dark"] .map-filters .chip.is-active {
 }
 .map-card:fullscreen #worldMap {
   height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
 }
 
 /* popup extras: weather + link */
@@ -664,6 +666,11 @@ body[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
   max-width: 440px;
   text-align: left;
 }
+@media (min-width: 821px) {
+  .map-card:has(.map-weather-panel:not([hidden])) .map-offline {
+    padding-right: min(390px, 40%);
+  }
+}
 
 /* ── Integrated map workspace ───────────────────────────────────────────── */
 /* Two rows (Satellite…Clouds, Pressure…Alerts — index.html), matching the
@@ -714,6 +721,7 @@ body[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 .map-layer-row::-webkit-scrollbar {
   display: none;
@@ -820,6 +828,7 @@ body[data-theme="dark"] .maplibregl-ctrl button .maplibregl-ctrl-icon {
   opacity: 0;
   transition: opacity 0.2s ease;
   z-index: 1;
+  translate: var(--map-layer-scroll, 0) 0;
 }
 .map-layer-fade.is-visible {
   opacity: 1;
@@ -837,6 +846,12 @@ body[data-theme="dark"] .map-layer-fade-left {
 }
 body[data-theme="dark"] .map-layer-fade-right {
   background: linear-gradient(to left, rgb(17, 24, 39, 0.95), transparent);
+}
+body[data-palette="charcoal"] .map-layer-fade-left {
+  background: linear-gradient(to right, rgb(29, 32, 35, 0.97), transparent);
+}
+body[data-palette="charcoal"] .map-layer-fade-right {
+  background: linear-gradient(to left, rgb(29, 32, 35, 0.97), transparent);
 }
 
 .map-card .maplibregl-ctrl-top-left {
@@ -1044,14 +1059,14 @@ body[data-theme="dark"] .geo-hierarchy {
 }
 .map-panel-close {
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
   place-items: center;
-  border: 1px solid #e11d48;
+  border: 1px solid var(--border);
   border-radius: 10px;
-  background: #e11d48;
-  box-shadow: 0 5px 14px rgb(225, 29, 72, 0.25);
-  color: #fff;
+  background: var(--card);
+  color: var(--text-2);
   font-size: 23px;
   line-height: 1;
   transition:
@@ -1070,11 +1085,9 @@ body[data-theme="dark"] .geo-hierarchy {
 }
 .map-panel-close:hover,
 .map-panel-close:focus-visible {
-  border-color: #be123c;
-  background: #be123c;
-  color: #fff;
-  box-shadow: 0 7px 18px rgb(225, 29, 72, 0.34);
-  transform: scale(1.04);
+  border-color: var(--primary-300);
+  background: var(--primary-soft);
+  color: var(--ink-primary);
 }
 .map-show-panel {
   position: absolute;
@@ -1082,7 +1095,7 @@ body[data-theme="dark"] .geo-hierarchy {
   right: 28px;
   bottom: 28px;
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
   padding: 0 15px;
@@ -1223,8 +1236,28 @@ body[data-theme="dark"] .map-sheet-grip {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 2px 4px 14px;
+  padding: 2px 4px 6px;
   font-weight: 700;
+}
+.map-panel-peek-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.map-panel-peek-copy small {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-forecast-point {
+  margin: 10px 0 0;
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .map-panel-peek span {
   overflow: hidden;
@@ -2229,7 +2262,7 @@ body[data-theme="dark"] .map-hour > span {
     backdrop-filter: none;
   }
   .map-time {
-    min-height: 40px; /* touch target */
+    min-height: 44px; /* touch target */
   }
   .map-panel-current strong,
   .map-panel-stats dd {
@@ -2252,13 +2285,46 @@ body[data-theme="dark"] .map-hour > span {
 }
 
 @media (max-width: 520px) {
-  .map-filters {
+  #view-map > .block-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  #view-map > .block-head > .map-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
     gap: 8px;
   }
-  .map-filters .chip {
-    height: 40px;
-    padding: 0 14px;
-    font-size: 13.5px;
+  #view-map > .block-head .chip {
+    min-width: 0;
+    min-height: 44px;
+    height: auto;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 8px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  #view-map > .block-head .chip > :last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #view-map > .block-head .map-actions:not(.map-filters) .chip-icon {
+    width: 22px;
+  }
+  .map-panel-head {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .map-panel-location h2,
+  .map-panel-location p {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .map-panel-pin {
+    display: none;
   }
   .map-card {
     padding: 8px;
@@ -2401,6 +2467,7 @@ body.map-expanded .map-card {
   width: 100%;
   height: 100vh;
   height: 100dvh;
+  height: 100dvh;
   margin: 0;
   padding: 0;
   border: 0;
@@ -2443,6 +2510,12 @@ body.map-expanded .topnav {
 body[data-theme="dark"].map-expanded .topnav {
   border-color: rgb(148, 163, 184, 0.22);
   background: rgb(17, 24, 39, 0.95);
+}
+body[data-palette="charcoal"] .map-layer-switcher,
+body[data-palette="charcoal"] .map-weather-panel,
+body[data-palette="charcoal"] .map-show-panel,
+body[data-palette="charcoal"] .map-weather-controls {
+  background: rgb(29, 32, 35, 0.97);
 }
 /* The dashboard's ≥901px three-column grid centres the search against a
    full-width bar; this bar is not full width, so it is a plain row here. */
