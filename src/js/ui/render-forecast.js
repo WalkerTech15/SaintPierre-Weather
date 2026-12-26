@@ -1,7 +1,7 @@
 /* Forecast view rendering: day carousel, hourly/precip charts, day
    details & summary, hourly-details strip. */
 import { state } from "../core/state.js";
-import { $, $$ } from "../core/dom.js";
+import { $ } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import {
   fmtTemp,
@@ -105,17 +105,26 @@ export function renderForecastPage() {
   $("#forecastRow2").innerHTML = wx.daily.map(forecastCardHtml).join("");
   updateCarouselFades();
 
-  /* hourly chart with tabs */
-  $("#fcTabs").innerHTML = FC_TABS.map(
-    (tab) => `
-    <button role="tab" aria-selected="${state.fcTab === tab.id}" data-tab="${tab.id}">${t(tab.labelKey)}</button>`,
-  ).join("");
-  $$("#fcTabs button").forEach((b) =>
-    b.addEventListener("click", () => {
-      state.fcTab = b.dataset.tab;
-      renderForecastPage();
-    }),
-  );
+  /* Keep the same tab nodes across weather updates, language changes and
+     chart selections. Replacing focused buttons on every late AQI response
+     interrupts keyboard use and can detach a control during measurement. */
+  const tabList = $("#fcTabs");
+  for (const option of FC_TABS) {
+    let button = tabList.querySelector(`[data-tab="${option.id}"]`);
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      button.dataset.tab = option.id;
+      button.addEventListener("click", () => {
+        state.fcTab = option.id;
+        renderForecastPage();
+      });
+      tabList.append(button);
+    }
+    button.setAttribute("aria-selected", String(state.fcTab === option.id));
+    button.textContent = t(option.labelKey);
+  }
   const tab = FC_TABS.find((x) => x.id === state.fcTab);
   renderLineChart($("#fcChartHost"), {
     points: wx.hourly.slice(0, 25).map((h) => ({ t: fmtHour(h.time), v: tab.get(h) })),

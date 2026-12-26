@@ -156,7 +156,11 @@ test("ocean selection never requests street photography", async ({ page }) => {
   });
   await page.goto(`/#/map?c=${CLICK_OCEAN.lat},${CLICK_OCEAN.lon}&z=5`);
   await expect(page.locator("#worldMap canvas")).toBeVisible({ timeout: 20000 });
-  const box = await page.locator("#worldMap").boundingBox();
+  // Wait for the map itself to report the restored camera, then bring its center onscreen.
+  await expect.poll(() => page.url(), { timeout: 20000 }).toContain(`c=${CLICK_OCEAN.lat}%2C`);
+  const map = page.locator("#worldMap");
+  await map.scrollIntoViewIfNeeded();
+  const box = await map.boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator("#mapWeatherPanel .map-panel-location h2")).toContainText(
     /Atlantique|Atlantic/,

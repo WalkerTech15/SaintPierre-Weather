@@ -1110,7 +1110,11 @@ test.describe("forecast page polish", () => {
     await goToForecast(app);
     const axisText = () => app.locator("#fcChartHost svg text").allTextContents();
 
-    await app.locator('#fcTabs button[data-tab="wind"]').click();
+    const windTab = app.locator('#fcTabs button[data-tab="wind"]');
+    await windTab.focus();
+    await windTab.press("Enter");
+    await expect(windTab).toBeFocused();
+    await expect(windTab).toHaveAttribute("aria-selected", "true");
     await expect.poll(async () => (await axisText()).some((s) => /km\/h/.test(s))).toBe(true);
 
     await app.locator('#fcTabs button[data-tab="precip"]').click();
