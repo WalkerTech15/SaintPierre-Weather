@@ -146,7 +146,7 @@ test.describe("ocean — only for an ocean or sea", () => {
     await expect(page.locator("#heroCityName")).toContainText(/Atlantique|Atlantic/);
   }
 
-  test("waves drift under an ocean's hero, leaving its photo credit untouched", async ({
+  test("waves drift under an ocean's hero without a misleading stock photo or credit", async ({
     page,
   }) => {
     test.setTimeout(90_000);
@@ -157,17 +157,14 @@ test.describe("ocean — only for an ocean or sea", () => {
     await expect(page.locator("#heroFx .fx-wave")).toHaveCount(2);
     await expect(page.locator("#heroFx .fx-wave").first()).toHaveCSS("animation-name", "fxWave");
 
-    /* imagery and attribution are exactly what the photo pipeline set: the
-       overview label and a working link, and nothing is on top of them */
-    const credit = page.locator("#heroInner .loc-credit");
-    await expect(credit).toHaveAttribute("data-provenance", "overview");
-    await expect(credit).toHaveAttribute("href", /^https:\/\//);
-    const onTop = await credit.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return el === hit || el.contains(hit);
-    });
-    expect(onTop).toBe(true);
+    /* Open water has no reviewed exact scene: preserve the clear fallback and
+       never let animation imply a photo is evidence of this point. */
+    await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+      "data-photo-confidence",
+      "none",
+    );
+    await expect(page.locator("#heroLandmark img.loc-photo-img")).toHaveCount(0);
+    await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
   });
 
   test("an inland city never gets waves, whatever the weather", async ({ page }) => {

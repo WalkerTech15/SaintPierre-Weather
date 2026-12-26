@@ -77,7 +77,7 @@ test.describe("compare places", () => {
       "Humidité",
       "Vent",
       "Précipitations",
-      "Indice UV",
+      "Indice UV maximal du jour",
       "Qualité de l'air",
       "Heure locale",
     ]);

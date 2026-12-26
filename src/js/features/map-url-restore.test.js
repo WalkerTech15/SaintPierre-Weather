@@ -75,6 +75,39 @@ describe("restoring a link with a forecast hour", () => {
     expect(mocks.writeUrlState).not.toHaveBeenCalled();
   });
 
+  it("does not apply an obsolete URL camera or layer after a newer selection wins", async () => {
+    const { state } = await import("../core/state.js");
+    const { selectCoordinate } = await import("./map-click.js");
+    const { jumpTo } = await import("./map.js");
+    selectCoordinate.mockImplementationOnce(async () => {
+      // The coordinate pipeline returns null once a newer direct selection
+      // has taken ownership. Its state/navigation writes were suppressed.
+      state.loc = { id: "tokyo", lat: 35.68, lon: 139.69 };
+      state.view = "home";
+      return null;
+    });
+    try {
+      await restore(
+        url({
+          sel: { lat: 48.86, lon: 2.35 },
+          center: { lat: 48.86, lon: 2.35 },
+          zoom: 9,
+          panel: true,
+        }),
+      );
+      expect(mocks.setMapLayer).not.toHaveBeenCalled();
+      expect(jumpTo).not.toHaveBeenCalled();
+      expect(mocks.writeUrlState).toHaveBeenCalledTimes(1);
+      expect(mocks.writeUrlState.mock.calls[0][0]).toMatchObject({
+        view: "home",
+        sel: { lat: 35.68, lon: 139.69 },
+        layer: "satellite",
+      });
+    } finally {
+      state.loc = null;
+    }
+  });
+
   it("writes an hour chosen while the layer was loading, in place", async () => {
     layerLands(() => {
       mocks.overlay.offset = 24; /* clicked +24 h before the layer landed */

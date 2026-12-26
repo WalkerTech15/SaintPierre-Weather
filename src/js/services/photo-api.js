@@ -9,47 +9,15 @@
    `.loc-photo`, but a City badge or card emoji stays a plain glyph, never a
    second copy of the photo shown right next to it.
 
-   The real photo comes from a chain of sources ordered by how well each can
-   PROVE the picture shows this place, not by how attractive it is — see
-   fetchBestPhoto:
-
-     1. the curated exact image (a reviewed Pexels id, or a local file),
-        resolved before the chain runs at all — hydrateLocPhoto;
-     2. GOOGLE PLACES: a photo filed against the place ENTITY itself, matched
-        by Place ID, administrative type and coordinate proximity rather than
-        by caption words. The strongest claim any provider makes, so it runs
-        first (services/places-api.js, via its own same-origin proxy);
-     3. Wikimedia Commons GEOSEARCH: candidates chosen by proximity to the
-        location's own coordinates, which no caption can fake;
-     4. MAPILLARY: geotagged street-level imagery, for the villages and small
-        towns none of the others have ever photographed. Always labelled as a
-        NEARBY photo, never as a photo of the place (services/mapillary-api.js).
-        KartaView is deliberately not used — Mapillary is the only
-        street-level provider this project is configured for;
-     5. a Commons TEXT search, for exact geography stock libraries lack — a
-        named sea, a village, a monument;
-     6. Pexels, ranked across several candidates, for attractive and
-        representative city/town/landscape/ocean photography (the same-origin
-        proxy keeps the API key server-side — PEXELS_PROXY_URL in
-        core/config.js);
-     7. a verified photo of the surrounding region, then country, labelled
-        honestly as the AREA's photo rather than the place's;
-     8. the gradient/emoji fallback.
-
-   Steps 3–6 are ordered by evidence, not by beauty: Commons names places
-   encyclopaedically and Pexels' library is stock photography, so a Commons
-   text match is a stronger statement about WHICH place is pictured than a
-   Pexels relevance rank is.
-
-   PROVENANCE. These steps do not all make the same claim, so every photo
-   carries a tier — exact / nearby / regional / country — and the credit says
-   which (ui/photo-provenance.js). A landmark inside a town and a photo of
-   the town are both useful; presenting them identically is what would make
-   the weaker one a lie.
-
-   Commons is public and keyless, so it is called directly — no proxy
-   involved (services/wikimedia-api.js). Google and Pexels both require a
-   server-side key and each has its own proxy. */
+   The display policy is fail-closed: a manually reviewed, identity-matched
+   catalog photo, or a nearby Wikimedia scene with explicit geographic text
+   AND verifiable coordinates. An arbitrary provider caption, place-entity
+   attachment, regional guess, or anonymous street frame does not establish
+   that a photograph shows the selected place. The candidate search helpers
+   below remain useful for evaluating sources, but the live interface always
+   calls fetchDisplayPhoto(). If it cannot prove the image, the flag/glyph
+   stays visible. Broad country/region photos are named representative
+   landmarks rather than photos of an entire area. */
 import { state } from "../core/state.js";
 import { PEXELS_PROXY_URL, FETCH_TIMEOUT_MS } from "../core/config.js";
 import { flagHtml } from "../data/flags.js";
@@ -61,7 +29,6 @@ import { fetchMapillaryPhoto, __resetMapillaryCacheForTests } from "./mapillary-
 import {
   photoProvenance,
   photoConfidence,
-  asWaterOverview,
   asAreaLandmark,
   provenanceLabel,
   provenanceBadge,
@@ -80,8 +47,12 @@ import {
   distanceKm,
   scorePhotoForLocation,
   isNonPhotographic,
+  isUnsuitablePlacePhoto,
+  hasCountrySceneEvidence,
+  photoHaystack,
 } from "./photo-relevance.js";
 import { LOCATIONS } from "../data/locations.js";
+import { reviewedPhotoFor } from "../data/reviewed-photos.js";
 import { COUNTRY_FLAG_CODES } from "../data/country-flag-codes.js";
 import { isOffline } from "./offline.js";
 
@@ -127,12 +98,15 @@ export function bumpPhotoToken() {
 
 const CANDIDATE_CACHE = new Map(); // query → Photo[] (Pexels' multi-candidate pool)
 const CANDIDATE_IN_FLIGHT = new Map();
-const WIKIMEDIA_CACHE = new Map(); // "geo:lat,lon" | "q:<query>" → Photo | null
+const WIKIMEDIA_CACHE = new Map(); // geo/text mode + full place identity → Photo | null
 const WIKIMEDIA_IN_FLIGHT = new Map();
 
 /* Test seam only: the cache is intentionally process-lifetime in the app, but
    each unit test needs to start from empty. */
 export function __resetPhotoCacheForTests() {
+  PRELOADED_IMAGES.clear();
+  DISPLAY_CACHE.clear();
+  DISPLAY_IN_FLIGHT.clear();
   PHOTO_CACHE.clear();
   IN_FLIGHT.clear();
   CANDIDATE_CACHE.clear();
@@ -225,7 +199,8 @@ export function wikimediaQuery(loc) {
   if (!loc) return "";
   const name = (loc.name && (loc.name.en || loc.name.fr)) || "";
   if (!name) return "";
-  if (isMarineKind(loc.kind) || loc.kind === "country") return name;
+  if (isMarineKind(loc.kind)) return name;
+  if (loc.kind === "country") return `${name} landscape`;
   const region = localizedText(loc.region);
   const country = localizedText(loc.country) || locCountry(loc) || "";
   return [name, region, country].filter(Boolean).join(" ");
@@ -276,7 +251,7 @@ export function relevanceKeywords(loc) {
 
 /* true = keep the photo, false = treat it as if none was found. Errs toward
    keeping: no identifying words (an edge case — see pexelsQuery's own ""
-   guard) or no alt/photographer text to check against both pass, since
+   guard) or no caption/title text to check against both pass, since
    neither is evidence the photo is WRONG, only that it can't be confirmed
    right — and a false rejection is worse than an unconfirmed accept for a
    feature whose whole fallback chain already exists to catch true misses. */
@@ -292,7 +267,7 @@ export function isRelevantPhoto(loc, photo) {
   if (namesForeignCountry(loc, photo, countryNames(), ownCountryNames(loc))) return false;
   const tokens = relevanceKeywords(loc);
   if (tokens.length === 0) return true;
-  const haystack = normalizeForMatch(`${photo.alt || ""} ${photo.photographer || ""}`);
+  const haystack = photoHaystack(photo);
   if (!haystack.trim()) return true;
   return tokens.some((tok) => haystack.includes(tok));
 }
@@ -383,7 +358,12 @@ function ownCountryNames(loc) {
    (api/pexels.js), so "prefer landscape" is satisfied upstream. */
 export function rankPexelsCandidates(loc, candidates) {
   const pool = (Array.isArray(candidates) ? candidates : []).filter(
-    (p) => p && p.src && isRelevantPhoto(loc, p),
+    (p) =>
+      p &&
+      p.src &&
+      !isUnsuitablePlacePhoto(p, loc) &&
+      (loc?.kind !== "country" || hasCountrySceneEvidence(p, loc)) &&
+      isRelevantPhoto(loc, p),
   );
   if (pool.length === 0) return null;
   /* Scoring itself is services/photo-relevance.js: exact-name-phrase and
@@ -448,7 +428,13 @@ export function rankWikimediaCandidates(loc, candidates, { trustCoordinates = fa
      scanned report "about" the place is not a picture of it, whichever path
      found it — a geosearch trusts position, not subject matter. */
   const list = (Array.isArray(candidates) ? candidates : []).filter(
-    (c) => c && c.src && !isNonPhotographic(c, loc) && (!marine || isOpenWaterSubject(c, loc)),
+    (c) =>
+      c &&
+      c.src &&
+      !isNonPhotographic(c, loc) &&
+      !isUnsuitablePlacePhoto(c, loc) &&
+      (loc?.kind !== "country" || hasCountrySceneEvidence(c, loc)) &&
+      (!marine || isOpenWaterSubject(c, loc)),
   );
   const pool = trustCoordinates
     ? list
@@ -695,7 +681,13 @@ export function withTextProvenance(loc, photo, { stock = false } = {}) {
   /* hydrateLocPhoto labels every open-water photo as an overview */
   if (isMarineKind(loc.kind)) return photo;
   const evidence = textEvidence(loc, photo);
-  if (evidence === "place") return stock ? { ...photo, provenance: "generic" } : photo;
+  if (evidence === "place") {
+    if (stock) return { ...photo, provenance: "generic" };
+    if (loc.kind === "country" || REGION_KINDS.has(loc.kind)) {
+      return asAreaLandmark(photo, subjectName(photo) || locName(loc), loc.kind);
+    }
+    return photo;
+  }
   if (evidence === "region" || evidence === "country") {
     const area = evidence === "region" ? loc.region : loc.country;
     const name = (area && (area.en || area.fr)) || (evidence === "country" ? locCountry(loc) : "");
@@ -732,13 +724,26 @@ export function fetchWikimediaPhoto(loc) {
   return run;
 }
 
+function photoIdentityKey(loc) {
+  return JSON.stringify([
+    loc.kind,
+    loc.cc,
+    loc.id,
+    loc.name,
+    loc.region,
+    loc.country,
+    loc.lat,
+    loc.lon,
+  ]);
+}
+
 function wikimediaCacheKey(loc) {
   if (!loc) return "";
   if (GEOSEARCH_KINDS.has(loc.kind) && Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
-    return `geo:${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}`;
+    return `geo:${photoIdentityKey(loc)}`;
   }
   const q = wikimediaQuery(loc);
-  return q ? `q:${q}` : "";
+  return q ? `q:${q}|${photoIdentityKey(loc)}` : "";
 }
 
 async function resolveWikimediaPhoto(loc, cacheKey) {
@@ -770,7 +775,7 @@ async function resolveWikimediaPhoto(loc, cacheKey) {
 async function wikimediaGeoPhoto(loc) {
   if (!GEOSEARCH_KINDS.has(loc.kind)) return null;
   if (!Number.isFinite(loc.lat) || !Number.isFinite(loc.lon)) return null;
-  const cacheKey = `geo:${loc.lat.toFixed(3)},${loc.lon.toFixed(3)}`;
+  const cacheKey = `geo:${photoIdentityKey(loc)}`;
   if (WIKIMEDIA_CACHE.has(cacheKey)) return WIKIMEDIA_CACHE.get(cacheKey);
   const pending = WIKIMEDIA_IN_FLIGHT.get(cacheKey);
   if (pending) return pending;
@@ -801,7 +806,7 @@ async function wikimediaGeoPhoto(loc) {
 async function wikimediaTextPhoto(loc) {
   const q = wikimediaQuery(loc);
   if (!q) return null;
-  const cacheKey = `q:${q}`;
+  const cacheKey = `q:${q}|${photoIdentityKey(loc)}`;
   if (WIKIMEDIA_CACHE.has(cacheKey)) return WIKIMEDIA_CACHE.get(cacheKey);
   const pending = WIKIMEDIA_IN_FLIGHT.get(cacheKey);
   if (pending) return pending;
@@ -870,7 +875,12 @@ function areaLocation(target) {
 
 async function fetchAreaPhoto(loc) {
   for (const target of areaFallbackTargets(loc)) {
-    const key = `${target.kind}:${normalizeForMatch(target.name)}`;
+    const key = JSON.stringify([
+      target.kind,
+      normalizeForMatch(target.name),
+      target.cc,
+      normalizeForMatch(target.country),
+    ]);
     let photo;
     if (AREA_CACHE.has(key)) photo = AREA_CACHE.get(key);
     else if (AREA_IN_FLIGHT.has(key)) photo = await AREA_IN_FLIGHT.get(key);
@@ -960,7 +970,8 @@ export async function fetchBestPhoto(loc, { isStale = () => false } = {}) {
      for. (Step 1, the curated exact image, is handled before this is ever
      called — see hydrateLocPhoto/prefetchLocPhoto.) */
   try {
-    const google = await fetchGooglePlacePhoto(loc);
+    const broad = loc.kind === "country" || REGION_KINDS.has(loc.kind);
+    const google = broad ? null : await fetchGooglePlacePhoto(loc);
     if (google) return google;
   } catch {
     /* fall through */
@@ -1021,6 +1032,92 @@ export async function fetchBestPhoto(loc, { isStale = () => false } = {}) {
   }
 }
 
+/* Only reviewed identities or corroborated nearby scenes may reach a visible
+   photo slot. A geosearch result must carry its own actual coordinates; a
+   provider saying "nearby" without coordinates is not enough. Names alone
+   cannot prove geography, and coordinates alone cannot prove subject matter. */
+const DISPLAY_RADIUS_KM = { city: 3, town: 1.5, village: 0.8, address: 0.5, poi: 0.5 };
+const DISPLAY_CACHE = new Map();
+const DISPLAY_IN_FLIGHT = new Map();
+
+function isTrustedCommonsSource(photo) {
+  try {
+    const src = new URL(photo.src);
+    const link = new URL(photo.link);
+    return (
+      src.protocol === "https:" &&
+      !src.port &&
+      ["upload.wikimedia.org", "thumb.wikimedia.org"].includes(src.hostname) &&
+      link.protocol === "https:" &&
+      !link.port &&
+      link.hostname === "commons.wikimedia.org" &&
+      link.pathname.startsWith("/wiki/File:")
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function rankVerifiedNearby(loc, candidates) {
+  const max = DISPLAY_RADIUS_KM[loc?.kind];
+  if (!max || isCoordinateOnly(loc)) return null;
+  const pool = (Array.isArray(candidates) ? candidates : []).filter((photo) => {
+    const km = distanceKm(loc?.lat, loc?.lon, photo?.lat, photo?.lon);
+    return (
+      photo?.source === "wikimedia" &&
+      km !== null &&
+      km <= max &&
+      hasCountrySceneEvidence(photo, loc) &&
+      !isNonPhotographic(photo, loc) &&
+      !isUnsuitablePlacePhoto(photo, loc) &&
+      Boolean(photo.photographer && photo.license && photo.link && photo.src) &&
+      isTrustedCommonsSource(photo)
+    );
+  });
+  const result = rankWikimediaCandidates(loc, pool, { trustCoordinates: false });
+  // Even well-supported coordinates do not prove every pixel is of the place.
+  return result ? { ...result, provenance: "nearby", subjectName: subjectName(result) } : null;
+}
+
+export async function fetchDisplayPhoto(loc, { isStale = () => false } = {}) {
+  if (!loc || isStale()) return null;
+  const reviewed = reviewedPhotoFor(loc);
+  if (reviewed) {
+    return reviewed.representative
+      ? asAreaLandmark(
+          reviewed,
+          localText(reviewed.subject),
+          reviewed.areaKind === "country" ? "country" : "region",
+        )
+      : { ...reviewed, provenance: "exact" };
+  }
+  if (
+    isOffline() ||
+    !DISPLAY_RADIUS_KM[loc.kind] ||
+    isCoordinateOnly(loc) ||
+    !Number.isFinite(loc.lat) ||
+    !Number.isFinite(loc.lon)
+  )
+    return null;
+  const key = photoIdentityKey(loc);
+  if (DISPLAY_CACHE.has(key)) return DISPLAY_CACHE.get(key);
+  if (!DISPLAY_IN_FLIGHT.has(key)) {
+    const run = (async () => {
+      try {
+        const candidate = rankVerifiedNearby(loc, await wikimediaGeosearch(loc.lat, loc.lon));
+        DISPLAY_CACHE.set(key, candidate);
+        return candidate;
+      } catch {
+        DISPLAY_CACHE.set(key, null);
+        return null;
+      }
+    })().finally(() => DISPLAY_IN_FLIGHT.delete(key));
+    DISPLAY_IN_FLIGHT.set(key, run);
+  }
+  const photo = await DISPLAY_IN_FLIGHT.get(key);
+  return isStale() ? null : photo;
+}
+
 /* Fixed-ratio container: gradient + SVG/emoji fallback act as the skeleton; a
    real photo fades in on top only once loaded, so there is never a layout shift. */
 export function locPhotoHtml(loc, cls = "") {
@@ -1038,6 +1135,44 @@ function pexelsSrcset(sizes = {}) {
     .join(", ");
 }
 const PEXELS_SIZES_ATTR = "(max-width: 640px) 100vw, (max-width: 1080px) 65vw, 720px";
+
+/* Real width descriptors for reviewed responsive WebP files; never invent
+   renditions for an externally sourced single-size image. Reuse an identical
+   preload across hero/card rerenders, but let the browser select the width
+   from the slot's own sizes attribute and screen pixel density. */
+function displaySrcset(photo) {
+  if (photo?.reviewed && Array.isArray(photo.variants)) {
+    return photo.variants.map(({ src, width }) => `${src} ${width}w`).join(", ");
+  }
+  return photo && !photo.source ? pexelsSrcset(photo.sizes) : "";
+}
+const PRELOADED_IMAGES = new Map();
+const PRELOAD_LIMIT = 96;
+function preloadPhoto(photo, sizes, priority = false) {
+  if (!photo?.src || typeof Image !== "function") return Promise.resolve(false);
+  const srcset = displaySrcset(photo);
+  const key = `${photo.src}|${srcset}|${sizes}`;
+  if (PRELOADED_IMAGES.has(key)) return PRELOADED_IMAGES.get(key);
+  const promise = new Promise((resolve) => {
+    const pre = new Image();
+    if (priority) pre.fetchPriority = "high";
+    if (srcset) {
+      pre.sizes = sizes;
+      pre.srcset = srcset;
+    }
+    pre.onload = () => resolve(true);
+    pre.onerror = () => resolve(false);
+    pre.src = photo.src;
+  });
+  PRELOADED_IMAGES.set(key, promise);
+  if (PRELOADED_IMAGES.size > PRELOAD_LIMIT) {
+    PRELOADED_IMAGES.delete(PRELOADED_IMAGES.keys().next().value);
+  }
+  promise.then((loaded) => {
+    if (!loaded && PRELOADED_IMAGES.get(key) === promise) PRELOADED_IMAGES.delete(key);
+  });
+  return promise;
+}
 
 /* Keep a compact, visible Pexels source link without covering the photograph
    with a long sentence. The full photographer credit remains available as the
@@ -1130,15 +1265,16 @@ const SOURCE_LABEL = {
    same cache, so this can never cause a duplicate request. */
 export function prefetchLocPhoto(loc) {
   if (!loc) return;
-  if (loc.landmark && (loc.landmark.img || loc.landmark.noPhotoSearch)) return;
-  if (loc.img) return;
-  if (loc.landmark && loc.landmark.pexelsId) fetchPexelsPhotoById(loc.landmark.pexelsId);
-  else {
-    /* selectLocation bumps the token just before calling this, so a later
-       selection stops this walk at its next step (see fetchBestPhoto) */
-    const token = photoToken;
-    fetchBestPhoto(loc, { isStale: () => token !== photoToken });
+  const reviewed = reviewedPhotoFor(loc);
+  if (reviewed) {
+    // Start the one hero image in parallel with the selected place's weather.
+    preloadPhoto(reviewed, PEXELS_SIZES_ATTR, true);
+    return;
   }
+  const token = photoToken;
+  fetchDisplayPhoto(loc, { isStale: () => token !== photoToken }).then((photo) => {
+    if (photo && token === photoToken) preloadPhoto(photo, PEXELS_SIZES_ATTR, true);
+  });
 }
 
 /* Resolves once `el` is within half a viewport of being scrolled into view.
@@ -1182,8 +1318,7 @@ export async function hydrateLocPhoto(el, loc, opts = {}) {
      other photo defers until it is approached (opts.priority is set only by
      the hero — see ui/render-home.js). A curated/local image is a plain
      attribute swap with no network cost, so it is not deferred either. */
-  const isLocalImage = Boolean((loc.landmark && loc.landmark.img) || loc.img);
-  if (!opts.priority && !isLocalImage) await whenPhotoNearViewport(el);
+  if (!opts.priority) await whenPhotoNearViewport(el);
   const creditHost = opts.creditHost || el;
   const sizesAttr = opts.sizes || PEXELS_SIZES_ATTR;
   /* The token guards the ONE visual that tracks the selected location (hero,
@@ -1212,25 +1347,9 @@ export async function hydrateLocPhoto(el, loc, opts = {}) {
   /* `photo` is null for local/curated images — that's what suppresses the credit */
   const swap = (src, photo) => {
     if (stale() || !src) return done();
-    /* Only Pexels publishes two known widths. Wikimedia returns a single
-       thumbnail (see wikimedia-api.js) and Google's media endpoint returns a
-       single rendition at the width we asked for, so a fabricated
-       "940w"/"1880w" srcset would mislabel both — they skip straight to a
-       plain img.src. */
-    const srcset = photo && !photo.source ? pexelsSrcset(photo.sizes) : "";
-    const pre = new Image();
-    /* Only the hero passes opts.priority: it's the LCP candidate on Home, so
-       it should win the browser's fetch scheduler over everything else still
-       loading (map chunks, other below-the-fold images) — never set for the
-       explore carousel or the map info panel, which are never LCP. */
-    if (opts.priority) pre.fetchPriority = "high";
-    /* preload through the same srcset/sizes the real <img> will use, so the
-       candidate the browser picks is already cached when we swap it in */
-    if (srcset) {
-      pre.sizes = sizesAttr;
-      pre.srcset = srcset;
-    }
-    pre.onload = () => {
+    const srcset = displaySrcset(photo);
+    preloadPhoto(photo, sizesAttr, opts.priority).then((loaded) => {
+      if (!loaded) return done();
       if (stale()) return;
       let img = el.querySelector("img.loc-photo-img");
       if (!img) {
@@ -1261,77 +1380,25 @@ export async function hydrateLocPhoto(el, loc, opts = {}) {
       /* A curated local image (photo === null) is a reviewed picture of the
          place itself. */
       settle(photo ? photoConfidence(photo) : "exact");
-    };
-    pre.onerror = done;
-    pre.src = src;
+    });
   };
-  if (loc.landmark && loc.landmark.img) return swap(loc.landmark.img, loc.landmark.photo || null);
-  if (loc.img) return swap(loc.img, null);
-  /* A curated landmark with no manually reviewed photo (see locations.js —
-     a landmark NAME alone is never treated as a guarantee) stays on the
-     emoji/gradient fallback rather than risk an inaccurate generic search
-     result. Only locations with no curated landmark at all — i.e. genuinely
-     unknown, user-entered places — reach the generic qualified-text search. */
-  if (loc.landmark && loc.landmark.noPhotoSearch) return done();
-  const byId = !!(loc.landmark && loc.landmark.pexelsId);
+  // Compact search rows without credits only show reviewed photographs that
+  // can be displayed under their license. No extra dynamic lookup per row.
+  if (opts.noCredit && !reviewedPhotoFor(loc)) return done();
   let photo;
   try {
-    photo = byId
-      ? await fetchPexelsPhotoById(loc.landmark.pexelsId)
-      : await fetchBestPhoto(loc, { isStale: stale });
+    photo = await fetchDisplayPhoto(loc, { isStale: stale });
   } catch {
     return done();
   }
   if (stale()) return;
-  /* Open water has no "exact" photo, whichever provider answered: say so. */
-  if (photo && isMarineKind(loc.kind)) {
-    photo = asWaterOverview(photo, locName(loc));
-  }
-  /* A curated landmark photo on a state, province or country shows the
-     landmark, not the area: labelled as such rather than as an exact photo. */
-  if (photo && byId && (REGION_KINDS.has(loc.kind) || loc.kind === "country")) {
-    photo = asAreaLandmark(photo, loc.landmark.en && localText(loc.landmark), loc.kind);
-  }
-  /* A by-ID photo is a manually reviewed, exact match — never re-checked. A
-     Wikimedia result was already filtered by fetchBestPhoto/resolveWikimedia-
-     Photo (coordinate trust or its own relevance check) and never re-checked
-     here either. A Pexels candidate from fetchBestPhoto was already filtered
-     by rankPexelsCandidates — this re-check is cheap and just confirms it,
-     never rejects a genuinely different photo. Anything failing it is
-     treated exactly like "no photo found at all". */
-  /* An area fallback is deliberately exempt: it was already held to the full
-     filter+ranking bar against the AREA it depicts (fetchAreaPhoto), and
-     re-checking it against the town would reject it for the very reason it
-     exists — it does not name the town. It is labelled as the area's photo,
-     not passed off as the town's. */
-  /* A Google Places result is exempt for a stronger reason still: it was
-     accepted on the place ENTITY's id/type/coordinates (services/places-api.js),
-     and re-checking its caption words here would reject a correct photo of a
-     town whose Google display name is spelled differently. */
-  /* Mapillary is exempt for the strongest reason of all: it carries no
-     caption to check, and its claim is purely positional — the image is
-     geotagged within a few hundred metres of the place (services/mapillary-
-     api.js). Running a text filter over an empty caption would reject every
-     result it ever returns. */
-  const verified =
-    byId ||
-    photo?.approximate ||
-    photo?.source === "wikimedia" ||
-    photo?.source === "google" ||
-    photo?.source === "mapillary" ||
-    isRelevantPhoto(loc, photo);
-  /* A compact context (opts.excludeGeneric — the search dropdown) has no room
-     to disclose "illustrative, not verified": rather than show a "generic"-
-     tier photo (a stock/Commons match that only NAMES the place, the one tier
-     the pipeline itself documents as "nothing proves it" — see
-     ui/photo-provenance.js) with no caveat attached, it keeps the emoji/flag
-     fallback instead. Every stronger tier (exact/nearby/regional/country/
-     overview) is still shown — only the single unverified tier is held back.
-     Never applies to a curated byId photo, which is manually reviewed and
-     never tagged "generic". */
-  if (opts.excludeGeneric && photo && !byId && photoProvenance(photo) === "generic") {
+  // A compact thumbnail cannot display a required Creative Commons credit.
+  // Leave the safe glyph there; credited photos are shown in full views.
+  if (
+    !photo ||
+    !photo.src ||
+    (opts.noCredit && photo.source === "wikimedia" && /^CC BY/i.test(photo.license || ""))
+  )
     return done();
-  }
-  if (photo && photo.src && verified) swap(photo.src, photo);
-  else done(); // keep gradient/SVG fallback
+  swap(photo.src, photo);
 }

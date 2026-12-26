@@ -25,7 +25,7 @@ import { createLatestOnly } from "../core/latest-only.js";
 import { showToast } from "../ui/notifications.js";
 import { showMapPanel, renderMapPanelLoading } from "../ui/render-map.js";
 import { resolveCoordinateLocation } from "./coordinate-lookup.js";
-import { selectLocation } from "./location.js";
+import { selectLocation, locationSelectionVersion } from "./location.js";
 import { setMapClickHandler } from "./map.js";
 
 /* One runner for all coordinate selections, so click N+1 always invalidates
@@ -39,15 +39,20 @@ const runLatest = createLatestOnly();
  */
 export function selectCoordinate(lat, lon, { onLoading, onError, lookup } = {}) {
   return runLatest(async (isStale) => {
+    const startedAt = locationSelectionVersion();
     onLoading?.(lat, lon);
 
     const { loc, geocodeFailed } = await resolveCoordinateLocation(lat, lon, { lookup });
-    if (isStale()) return null;
+    // The coordinate runner only knows about other coordinate requests. A
+    // search, favorite or Explore selection can commit before this lookup
+    // finishes too, and wins even if its own forecast is still pending.
+    if (isStale() || locationSelectionVersion() !== startedAt) return null;
 
-    /* selectLocation carries its own token, so a superseded weather response
-       cannot repaint either */
-    await selectLocation(loc);
-    if (isStale()) return null;
+    /* selectLocation increments its version synchronously before fetching. */
+    const selection = selectLocation(loc);
+    const committedAt = locationSelectionVersion();
+    await selection;
+    if (isStale() || locationSelectionVersion() !== committedAt) return null;
 
     if (geocodeFailed) onError?.(loc);
     return loc;

@@ -87,10 +87,25 @@ export function compass(deg) {
   return { label: t(COMPASS_KEYS[i]), abbr: COMPASS_ABBR[i], deg };
 }
 
+export function validUv(uv) {
+  return typeof uv === "number" && Number.isFinite(uv) && uv >= 0;
+}
+
+export function formatUv(uv) {
+  return validUv(uv) ? Math.round(uv * 10) / 10 : "—";
+}
+
+export function uvAdviceKey(uv) {
+  if (!validUv(uv)) return "uvUnavailable";
+  return formatUv(uv) >= 3 ? "insightUvHigh" : "insightUvLow";
+}
+
 export function uvLabel(uv) {
-  if (uv < 3) return t("uvLow");
-  if (uv < 6) return t("uvModerate");
-  if (uv < 8) return t("uvHigh");
-  if (uv < 11) return t("uvVeryHigh");
+  if (!validUv(uv)) return "—";
+  const shown = formatUv(uv);
+  if (shown < 3) return t("uvLow");
+  if (shown < 6) return t("uvModerate");
+  if (shown < 8) return t("uvHigh");
+  if (shown < 11) return t("uvVeryHigh");
   return t("uvExtreme");
 }

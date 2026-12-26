@@ -6,7 +6,13 @@ import { emit } from "../core/app-bus.js";
 import { weatherIcon } from "../data/icons.js";
 import { wmo, wxDesc } from "../data/weather-codes.js";
 import { fmtTemp, tempUnit, fmtWind, windUnit } from "../core/units.js";
-import { locName, locCountry, kindLabel, flagsHtml } from "../core/location.js";
+import {
+  locName,
+  locCountry,
+  kindLabel,
+  flagsHtml,
+  locForecastPointLabel,
+} from "../core/location.js";
 import { flagHtml } from "../data/flags.js";
 import { gradBg, locVisual, hydrateLocPhoto } from "../services/photo-api.js";
 import { favWx, favWxAt, favStatus, loadFavWeather, persistFavs } from "../features/favorites.js";
@@ -22,12 +28,15 @@ import { confirmAction } from "./confirm-dialog.js";
 import { selectLocation } from "../features/location.js";
 import { switchView } from "./navigation.js";
 import { renderHero } from "./render-home.js";
+import { pruneComparison } from "../features/comparison.js";
+import { refreshComparison } from "./render-comparison.js";
 
 /* Secondary line under a favorite's name. A country's country is itself, so
    naming it twice ("France / France") is noise for sighted users and reads as
    "France, France" to a screen reader — show what the place IS instead. */
 function favSubtitle(loc) {
-  return loc.kind === "country" ? kindLabel(loc.kind) : esc(locCountry(loc));
+  const place = loc.kind === "country" ? kindLabel(loc.kind) : locCountry(loc);
+  return esc([place, locForecastPointLabel(loc)].filter(Boolean).join(" · "));
 }
 
 /* What a favorite without weather is doing: still on its way, or not coming.
@@ -221,10 +230,16 @@ async function favClickHandler(e) {
     rm.classList.remove("is-confirming");
     if (!accepted) return;
 
-    state.favorites.splice(index, 1);
+    // The list may have changed while the confirmation was open; remove
+    // by identity rather than an index captured before the await.
+    const currentIndex = state.favorites.findIndex((favorite) => favorite.id === removed.id);
+    if (currentIndex < 0) return;
+    state.favorites.splice(currentIndex, 1);
     persistFavs();
     pruneFavoritesNotifications();
+    pruneComparison();
     renderFavorites();
+    refreshComparison();
     if (state.loc) renderHero();
     showToast(t("removedFav"), {
       actionLabel: t("undoAction"),
@@ -233,6 +248,7 @@ async function favClickHandler(e) {
         state.favorites.splice(Math.min(index, state.favorites.length), 0, removed);
         persistFavs();
         renderFavorites();
+        refreshComparison();
         loadFavoritesAlerts(true);
         if (state.loc) renderHero();
         showToast(t("restoredFav"));

@@ -1,7 +1,7 @@
 /* Forecast view rendering: day carousel, hourly/precip charts, day
    details & summary, hourly-details strip. */
 import { state } from "../core/state.js";
-import { $, $$ } from "../core/dom.js";
+import { $ } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import {
   fmtTemp,
@@ -10,6 +10,7 @@ import {
   windUnit,
   compass,
   uvLabel,
+  formatUv,
   convTemp,
   convWind,
 } from "../core/units.js";
@@ -17,7 +18,7 @@ import { fmtHour, fmtClock } from "../core/datetime.js";
 import { weatherIcon, METRIC_ICONS } from "../data/icons.js";
 import { wmo, wxDesc } from "../data/weather-codes.js";
 import { classifyAqi } from "../data/air-quality.js";
-import { locName } from "../core/location.js";
+import { locName, locForecastPointLabel } from "../core/location.js";
 import { precipSummaryText } from "../core/precip-summary.js";
 import { computeFadeVisibility } from "../core/carousel-fade.js";
 import { renderLineChart, renderBarChart } from "./charts.js";
@@ -95,21 +96,35 @@ const FC_TABS = [
 export function renderForecastPage() {
   const wx = state.wx,
     loc = state.loc;
-  $("#forecastViewSub").textContent = `${t("fcDetailedFor")} ${locName(loc)}`;
+  $("#forecastViewSub").textContent = [
+    `${t("fcDetailedFor")} ${locName(loc)}`,
+    locForecastPointLabel(loc),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   $("#forecastRow2").innerHTML = wx.daily.map(forecastCardHtml).join("");
   updateCarouselFades();
 
-  /* hourly chart with tabs */
-  $("#fcTabs").innerHTML = FC_TABS.map(
-    (tab) => `
-    <button role="tab" aria-selected="${state.fcTab === tab.id}" data-tab="${tab.id}">${t(tab.labelKey)}</button>`,
-  ).join("");
-  $$("#fcTabs button").forEach((b) =>
-    b.addEventListener("click", () => {
-      state.fcTab = b.dataset.tab;
-      renderForecastPage();
-    }),
-  );
+  /* Keep the same tab nodes across weather updates, language changes and
+     chart selections. Replacing focused buttons on every late AQI response
+     interrupts keyboard use and can detach a control during measurement. */
+  const tabList = $("#fcTabs");
+  for (const option of FC_TABS) {
+    let button = tabList.querySelector(`[data-tab="${option.id}"]`);
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      button.dataset.tab = option.id;
+      button.addEventListener("click", () => {
+        state.fcTab = option.id;
+        renderForecastPage();
+      });
+      tabList.append(button);
+    }
+    button.setAttribute("aria-selected", String(state.fcTab === option.id));
+    button.textContent = t(option.labelKey);
+  }
   const tab = FC_TABS.find((x) => x.id === state.fcTab);
   renderLineChart($("#fcChartHost"), {
     points: wx.hourly.slice(0, 25).map((h) => ({ t: fmtHour(h.time), v: tab.get(h) })),
@@ -145,7 +160,7 @@ export function renderForecastPage() {
       </div>
       <div class="dd-item">
         <span class="metric-ico tint-amber" aria-hidden="true">${METRIC_ICONS.uv}</span>
-        <dl><dt>${t("uvIndex")}</dt><dd>${Math.round(d0.uvMax)}<span class="dd-badge is-warn">${uvLabel(d0.uvMax)}</span></dd></dl>
+        <dl><dt>${t("uvDailyPeak")}</dt><dd>${formatUv(d0.uvMax)}<span class="dd-badge is-warn">${uvLabel(d0.uvMax)}</span></dd></dl>
       </div>
       <div class="dd-item">
         <span class="metric-ico tint-emerald" aria-hidden="true">${METRIC_ICONS.visibility}</span>

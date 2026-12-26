@@ -46,9 +46,8 @@ describe("DATA_PROVIDERS", () => {
       nws: ["src/js/services/nws-alerts.js", "api.weather.gov"],
       xweather: ["api/xweather-lightning.js", "xweather.com"],
       openweathermap: ["api/openweather-clouds.js", "openweathermap.org"],
-      pexels: ["api/pexels.js", "pexels.com"],
-      "google-places": ["api/places.js", "googleapis.com"],
-      mapillary: ["api/mapillary.js", "mapillary.com"],
+      pexels: ["src/js/data/reviewed-photos.js", "pexels.com"],
+      unsplash: ["src/js/data/locations.js", "unsplash.com"],
     };
     const root = fileURLToPath(new URL("../../../", import.meta.url));
     for (const [id, [file, host]] of Object.entries(evidence)) {
@@ -81,14 +80,7 @@ describe("the footer credit", () => {
 
   it("never lists a provider that belongs to one optional feature", () => {
     const names = footerProviderNames();
-    for (const id of [
-      "openweathermap",
-      "xweather",
-      "nws",
-      "pexels",
-      "google-places",
-      "mapillary",
-    ]) {
+    for (const id of ["openweathermap", "xweather", "nws", "pexels", "unsplash"]) {
       expect(names).not.toContain(providerById(id).name);
     }
   });

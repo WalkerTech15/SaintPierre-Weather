@@ -1,0 +1,1146 @@
+{
+  "pexels-12245414": {
+    "title": "A breathtaking low angle shot of Tokyo Tower standing proudly against a clear blue sky.",
+    "artist": "Isuru Udesh Mangala",
+    "source": "https://www.pexels.com/photo/a-low-angle-shot-of-tokyo-tower-12245414/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/12245414/pexels-photo-12245414.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1800,
+    "sourceBytes": 342443,
+    "sourceSha256": "65111778066c3a39e67919d653ee59e3ac2e56106eebf1428684ec54d04ddfc6",
+    "variants": [
+      {
+        "file": "pexels-12245414-160.webp",
+        "width": 160,
+        "height": 240,
+        "bytes": 9332,
+        "quality": 85,
+        "psnrDb": 31.25,
+        "sha256": "472ec2138bafb4bf4590d6fb11583fd612ecdc1a5a54aacef2dfaeaacdcebdb3"
+      },
+      {
+        "file": "pexels-12245414-480.webp",
+        "width": 480,
+        "height": 720,
+        "bytes": 53184,
+        "quality": 80,
+        "psnrDb": 33.41,
+        "sha256": "cc88403552396e6451984158cc143632aa54231759700f795a842e288091b34e"
+      },
+      {
+        "file": "pexels-12245414-960.webp",
+        "width": 960,
+        "height": 1440,
+        "bytes": 163932,
+        "quality": 80,
+        "psnrDb": 36.14,
+        "sha256": "70c92da55845c44b65cd80df4b162d75c599bcbb8ffd14aecb2dd0c6af26864f"
+      },
+      {
+        "file": "pexels-12245414-1200.webp",
+        "width": 1200,
+        "height": 1800,
+        "bytes": 252760,
+        "quality": 82,
+        "psnrDb": 38.03,
+        "sha256": "82904f48691aaefe1a76f6e010239a8a3c457e7aeb550084fda083895087055c"
+      }
+    ]
+  },
+  "pexels-13527648": {
+    "title": "Stunning view of Lake Louise with reflections of snowy mountains in Banff National Park, Canada.",
+    "artist": "Robert Hacker",
+    "source": "https://www.pexels.com/photo/lake-louise-in-banff-national-park-13527648/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/13527648/pexels-photo-13527648.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 801,
+    "sourceBytes": 172646,
+    "sourceSha256": "79ff69ac0ec904c5c6d4b428f0c411a946d3539c3187adab041b955e4a4f7ec8",
+    "variants": [
+      {
+        "file": "pexels-13527648-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4412,
+        "quality": 85,
+        "psnrDb": 35.6,
+        "sha256": "589aa1ddf9f457dc5b08cbe914a2db05ec49837cc1e628ba5b733a8a5aa2ed30"
+      },
+      {
+        "file": "pexels-13527648-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 25230,
+        "quality": 80,
+        "psnrDb": 35.32,
+        "sha256": "3ddc841d25645f4ec2992646ca35b1a513d5901a5235333cf8449527940b4238"
+      },
+      {
+        "file": "pexels-13527648-960.webp",
+        "width": 960,
+        "height": 641,
+        "bytes": 89042,
+        "quality": 80,
+        "psnrDb": 36.44,
+        "sha256": "1c6e539f76f709905263196210faa762fe5d4c68a95cdfc66ad7955ca8d0e90e"
+      },
+      {
+        "file": "pexels-13527648-1200.webp",
+        "width": 1200,
+        "height": 801,
+        "bytes": 144302,
+        "quality": 82,
+        "psnrDb": 38.18,
+        "sha256": "d5a3772ad02ed41e87e0a1ee8ca0db9f6a0a46be4639916730096b8a704c0c93"
+      }
+    ]
+  },
+  "pexels-14541041": {
+    "title": "Facade of the Gothic Revival Notre-Dame Basilica in Montreal, showcasing elegant arches and intricate design.",
+    "artist": "Alan Quirván",
+    "source": "https://www.pexels.com/photo/arches-of-the-notre-dame-basilica-montreal-canada-14541041/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/14541041/pexels-photo-14541041.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 179304,
+    "sourceSha256": "5d918c6333e2cd90b13e62696a7aefa450891e85c086c9ff33b7a8e7d71488be",
+    "variants": [
+      {
+        "file": "pexels-14541041-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 5540,
+        "quality": 85,
+        "psnrDb": 35.37,
+        "sha256": "bb6a8f6a1dd167803ed0f75ee78d9e2a236196b3bd8b41e8aa4bedf8b13a6029"
+      },
+      {
+        "file": "pexels-14541041-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 28204,
+        "quality": 80,
+        "psnrDb": 35.06,
+        "sha256": "a8a3ef92d6095c868993ffa65f064ba549d91bf82b32886b07e191f4b1829229"
+      },
+      {
+        "file": "pexels-14541041-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 82430,
+        "quality": 80,
+        "psnrDb": 36.54,
+        "sha256": "7da3d7ac041c63eedee3b9d37a072b7e6ac5ad536180efea82c6970daf95748b"
+      },
+      {
+        "file": "pexels-14541041-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 128972,
+        "quality": 82,
+        "psnrDb": 38.2,
+        "sha256": "15b2d2c47b16816077debb450af7799552657a120acf0cefd08ab412ecc245a7"
+      }
+    ]
+  },
+  "pexels-14644823": {
+    "title": "Iconic Chateau Frontenac with cityscape view in Quebec City, perfect for travel and architecture visuals.",
+    "artist": "David Montanari",
+    "source": "https://www.pexels.com/photo/chateau-frontenac-on-hill-in-quebec-canada-14644823/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/14644823/pexels-photo-14644823.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1800,
+    "sourceBytes": 394153,
+    "sourceSha256": "7d57a956fd061ea8646ef62c9052e9dc12e138d97816875890d58a92cac7a67b",
+    "variants": [
+      {
+        "file": "pexels-14644823-160.webp",
+        "width": 160,
+        "height": 240,
+        "bytes": 11284,
+        "quality": 85,
+        "psnrDb": 31.46,
+        "sha256": "bf2f309abe2b695ce64d57ba2e7259e636b406a41dda4008c321842139e88b3e"
+      },
+      {
+        "file": "pexels-14644823-480.webp",
+        "width": 480,
+        "height": 720,
+        "bytes": 62244,
+        "quality": 80,
+        "psnrDb": 33.57,
+        "sha256": "b1bddb2e953827dccab45ff44b57fa2b69bf8e3481ff95ab3dedeeef027753e3"
+      },
+      {
+        "file": "pexels-14644823-960.webp",
+        "width": 960,
+        "height": 1440,
+        "bytes": 197708,
+        "quality": 80,
+        "psnrDb": 35.78,
+        "sha256": "f98b74f1702503d1bf3d498d593738b3f6b602acdfc1e6c3829b9a7b8d7f1a81"
+      },
+      {
+        "file": "pexels-14644823-1200.webp",
+        "width": 1200,
+        "height": 1800,
+        "bytes": 313370,
+        "quality": 82,
+        "psnrDb": 37.66,
+        "sha256": "df7c759a66244dadb61e915ebf88963532dc6c2cf3bad8332573f19132ccf3f4"
+      }
+    ]
+  },
+  "pexels-1591382": {
+    "title": "Golden Gate Bridge uniquely framed by trees at sunset, San Francisco.",
+    "artist": "Mohamed Almari",
+    "source": "https://www.pexels.com/photo/golden-gate-bridge-san-francisco-1591382/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/1591382/pexels-photo-1591382.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1500,
+    "sourceBytes": 155215,
+    "sourceSha256": "8d9cdd9f7374581db528ed7ab9e85b3f1cd95c67f554898a9b53585e60f66103",
+    "variants": [
+      {
+        "file": "pexels-1591382-160.webp",
+        "width": 160,
+        "height": 200,
+        "bytes": 4960,
+        "quality": 85,
+        "psnrDb": 33.69,
+        "sha256": "74e2816a7983ec4ac575dbb34aa576ed2cd26fd431f25484b4c9bd880a2a4e0a"
+      },
+      {
+        "file": "pexels-1591382-480.webp",
+        "width": 480,
+        "height": 600,
+        "bytes": 21066,
+        "quality": 80,
+        "psnrDb": 36.07,
+        "sha256": "387b56b4863551c645f806f0601f0741a4cc23d155aa30f43eeefb63dd5a9348"
+      },
+      {
+        "file": "pexels-1591382-960.webp",
+        "width": 960,
+        "height": 1200,
+        "bytes": 58778,
+        "quality": 80,
+        "psnrDb": 38.67,
+        "sha256": "19fde87f9e745e38ddec97fa89409cfade44e356b25abdf2dbf5ae32508cb7bf"
+      },
+      {
+        "file": "pexels-1591382-1200.webp",
+        "width": 1200,
+        "height": 1500,
+        "bytes": 91168,
+        "quality": 82,
+        "psnrDb": 40.18,
+        "sha256": "411c7fa121d8ecdbf7efff5d05f7825ea8ab3569a1d82342bc3a591979d5e84a"
+      }
+    ]
+  },
+  "pexels-17177476": {
+    "title": "The historic One Pillar Pagoda in Hanoi surrounded by lush greenery and flags in summer.",
+    "artist": "Quý Nguyễn",
+    "source": "https://www.pexels.com/photo/one-pillar-pagoda-in-hanoi-vietnam-17177476/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/17177476/pexels-photo-17177476.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 274335,
+    "sourceSha256": "efaa5e0b5c9baae42b2c7f0e0362cd215351b69cf9b0c8a1bbf906984f6950cd",
+    "variants": [
+      {
+        "file": "pexels-17177476-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 6806,
+        "quality": 85,
+        "psnrDb": 32.3,
+        "sha256": "eac6274e12208a822a5ef5dd59e4474ff97733b5b7fd61c03e6a77815bad46b4"
+      },
+      {
+        "file": "pexels-17177476-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 44566,
+        "quality": 80,
+        "psnrDb": 33.4,
+        "sha256": "910aa867b4edcadce3e01164069308a63c3004bc47e1aaa14a374bb4178600dc"
+      },
+      {
+        "file": "pexels-17177476-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 157810,
+        "quality": 80,
+        "psnrDb": 34.9,
+        "sha256": "c8fd9994ca86858ce7c05cbf608c813b16ccbeb3234849881814233106615f2f"
+      },
+      {
+        "file": "pexels-17177476-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 254410,
+        "quality": 82,
+        "psnrDb": 36.49,
+        "sha256": "5e214cb04e6c6936160eeb49a994910d52654262c1fed3c3f1acc8ec151053a9"
+      }
+    ]
+  },
+  "pexels-18576930": {
+    "title": "A classic view of the Brandenburg Gate in Berlin, showcasing neoclassical architecture beneath a cloudy sky.",
+    "artist": "Nino Keller",
+    "source": "https://www.pexels.com/photo/brandenburg-gate-in-berlin-germany-18576930/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/18576930/pexels-photo-18576930.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 142107,
+    "sourceSha256": "788d0801c6aa44414e89d391417039621181e1ee4569e8fd0ad37c01b050924d",
+    "variants": [
+      {
+        "file": "pexels-18576930-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4606,
+        "quality": 85,
+        "psnrDb": 32.31,
+        "sha256": "0a184f1176a4805afd8d2a1fd7973ea6547fbcedaefee9f64b968fe95da22a98"
+      },
+      {
+        "file": "pexels-18576930-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 21240,
+        "quality": 80,
+        "psnrDb": 34.65,
+        "sha256": "a36b3cac80697451469f4d502ef80cd43e2445d917bc9cbf9b55977aed5ca056"
+      },
+      {
+        "file": "pexels-18576930-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 63284,
+        "quality": 80,
+        "psnrDb": 36.92,
+        "sha256": "a908a4629f6f5f457f42fadc1e6969913a5c649e8135bc8943d758b60ccd52eb"
+      },
+      {
+        "file": "pexels-18576930-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 99310,
+        "quality": 82,
+        "psnrDb": 38.7,
+        "sha256": "dafc52ab278242eaa74dfd4bcc23a337393bea2015f40886d7ea8c29f3944d98"
+      }
+    ]
+  },
+  "pexels-19041695": {
+    "title": "People walking on a suspension bridge amidst dense pine trees and mist.",
+    "artist": "Luke Miller",
+    "source": "https://www.pexels.com/photo/capilano-suspension-bridge-park-in-vancouver-in-canada-19041695/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/19041695/pexels-photo-19041695.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1804,
+    "sourceBytes": 484731,
+    "sourceSha256": "0087027edc6a8bad840a3ba2b2c730dfc0258056247072e36c6e4158cad17f79",
+    "variants": [
+      {
+        "file": "pexels-19041695-160.webp",
+        "width": 160,
+        "height": 241,
+        "bytes": 10468,
+        "quality": 85,
+        "psnrDb": 32.02,
+        "sha256": "b7a987169283336a71bc0756f26db401335bbd091bb48a5594037d939a58e885"
+      },
+      {
+        "file": "pexels-19041695-480.webp",
+        "width": 480,
+        "height": 722,
+        "bytes": 71044,
+        "quality": 80,
+        "psnrDb": 32.59,
+        "sha256": "7f0117071f775fbf8c825cde7ca75b46b80a550242efc84aa5b8f26c1c2f57a5"
+      },
+      {
+        "file": "pexels-19041695-960.webp",
+        "width": 960,
+        "height": 1443,
+        "bytes": 270184,
+        "quality": 80,
+        "psnrDb": 34.55,
+        "sha256": "a0dfc25ccc2c4a9833e3ac69aa817150ffe752dd7a5d1ddb5e6e12d58837984b"
+      },
+      {
+        "file": "pexels-19041695-1200.webp",
+        "width": 1200,
+        "height": 1804,
+        "bytes": 442260,
+        "quality": 82,
+        "psnrDb": 36.54,
+        "sha256": "307f35cd97294bc9d9a082f5291398115b526a4af4278e61143471a18aa66944"
+      }
+    ]
+  },
+  "pexels-19396516": {
+    "title": "Majestic view of Big Ben clock tower against a moody London sky.",
+    "artist": "Athul Shigo",
+    "source": "https://www.pexels.com/photo/big-ben-clock-tower-in-london-england-19396516/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/19396516/pexels-photo-19396516.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 2133,
+    "sourceBytes": 399403,
+    "sourceSha256": "1924acdb141dad22b265273b45bb10433225ec87b76dc90a652b517cbb0c8d15",
+    "variants": [
+      {
+        "file": "pexels-19396516-160.webp",
+        "width": 160,
+        "height": 284,
+        "bytes": 8350,
+        "quality": 85,
+        "psnrDb": 36.21,
+        "sha256": "fb88e3b4763f0be25462cf2dcfe278f5d6fe34d700c9862c3e17c392458c9c80"
+      },
+      {
+        "file": "pexels-19396516-480.webp",
+        "width": 480,
+        "height": 853,
+        "bytes": 47302,
+        "quality": 80,
+        "psnrDb": 36.24,
+        "sha256": "c1ff9f0098bf67004b5e279a7dccec8df53fb287ed8b5fb39cc63a18aa81b1cd"
+      },
+      {
+        "file": "pexels-19396516-960.webp",
+        "width": 960,
+        "height": 1706,
+        "bytes": 160374,
+        "quality": 80,
+        "psnrDb": 37.21,
+        "sha256": "11e2b0a26f3a33a1b35f56054664028f39493fcb6775932f85b4bfbca08bf3c1"
+      },
+      {
+        "file": "pexels-19396516-1200.webp",
+        "width": 1200,
+        "height": 2133,
+        "bytes": 281584,
+        "quality": 82,
+        "psnrDb": 38.77,
+        "sha256": "f2c4261b809438ef126a41780a467626e0fbe4d25a5e0d03386a21669f74cf66"
+      }
+    ]
+  },
+  "pexels-2064827": {
+    "title": "Stunning view of the Colosseum in Rome showcasing its ancient architecture and historic grandeur.",
+    "artist": "Davi Pimentel",
+    "source": "https://www.pexels.com/photo/colosseum-rome-italy-2064827/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/2064827/pexels-photo-2064827.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 155294,
+    "sourceSha256": "546e034d3a89a4e788404e0b079adddf8e6e5eb2dbe3b7cec7ffddedee048ddd",
+    "variants": [
+      {
+        "file": "pexels-2064827-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4808,
+        "quality": 85,
+        "psnrDb": 34.64,
+        "sha256": "bdd95fc3d7781a4ff65dd73cfa4e216d81ff18231a337c17113efe4ff1bc141d"
+      },
+      {
+        "file": "pexels-2064827-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 22644,
+        "quality": 80,
+        "psnrDb": 35.74,
+        "sha256": "76202fc4323fb8c4ee5a588d26b963ac8e44e73b6881f1472b40ab1be1cee65b"
+      },
+      {
+        "file": "pexels-2064827-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 70028,
+        "quality": 80,
+        "psnrDb": 37.14,
+        "sha256": "eee86d1cf3c91a7b944f1ba73d821fe4fd378aa34a68e9d8b79e8ef496c25012"
+      },
+      {
+        "file": "pexels-2064827-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 112528,
+        "quality": 82,
+        "psnrDb": 38.62,
+        "sha256": "05e9c75e344740cf2dac7c5ef6c31b114abef3342909a9b56a9adf5f74eba901"
+      }
+    ]
+  },
+  "pexels-2434267": {
+    "title": "Aerial view of Sydney Opera House with boats in the vibrant Sydney Harbour during the day.",
+    "artist": "Tiff Ng",
+    "source": "https://www.pexels.com/photo/sydney-opera-house-2434267/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/2434267/pexels-photo-2434267.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 900,
+    "sourceBytes": 187501,
+    "sourceSha256": "38ffda31521ec7b531e6499e978a1b3b9f122ae5f9506b377f9ea82a79010f19",
+    "variants": [
+      {
+        "file": "pexels-2434267-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 3720,
+        "quality": 85,
+        "psnrDb": 36.09,
+        "sha256": "060b2ee9af5ee9eefb6a8a21eaad94be159e928a68ec28aa520f74b5a3f5d5dc"
+      },
+      {
+        "file": "pexels-2434267-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 24082,
+        "quality": 80,
+        "psnrDb": 36.1,
+        "sha256": "35e17a5e9297a9bd4f3099a2fb3b190aa97488a8132ed64cd5c1e7a0b2b44c3c"
+      },
+      {
+        "file": "pexels-2434267-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 92464,
+        "quality": 80,
+        "psnrDb": 36.82,
+        "sha256": "9693c1e0c584fa5fef6bfc395a0290b053fd6a51f2939eeea3391bc153f9b2b8"
+      },
+      {
+        "file": "pexels-2434267-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 157898,
+        "quality": 82,
+        "psnrDb": 38.4,
+        "sha256": "e8752c238073578bb19fd20273cf4701e085b9db4cbd32b7a057cfc26a9e8519"
+      }
+    ]
+  },
+  "pexels-25430935": {
+    "title": "Iconic view of the CN Tower in Toronto against a modern urban skyline.",
+    "artist": "Jeremy Li",
+    "source": "https://www.pexels.com/photo/cn-tower-in-skyline-of-toronto-canada-25430935/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/25430935/pexels-photo-25430935.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1800,
+    "sourceBytes": 154291,
+    "sourceSha256": "5b6cfdc75129ac37f60e5e7ff5d4c8773b025825ca88905a616fb8b073d8071f",
+    "variants": [
+      {
+        "file": "pexels-25430935-160.webp",
+        "width": 160,
+        "height": 240,
+        "bytes": 4652,
+        "quality": 85,
+        "psnrDb": 39.1,
+        "sha256": "e2fffc03c96e82d1faeb1777d204fbd1a9996da7218eb26edf756a5545184e84"
+      },
+      {
+        "file": "pexels-25430935-480.webp",
+        "width": 480,
+        "height": 720,
+        "bytes": 20674,
+        "quality": 80,
+        "psnrDb": 39.61,
+        "sha256": "4f62e4b079f8629cf4868332e5937efa5c0ba7378dedd18478991816b27fa64a"
+      },
+      {
+        "file": "pexels-25430935-960.webp",
+        "width": 960,
+        "height": 1440,
+        "bytes": 59890,
+        "quality": 80,
+        "psnrDb": 41.01,
+        "sha256": "dfeebf3cb79f17c865962972d8979bb817fd00075dfdb8abb87aa1b77d4177cd"
+      },
+      {
+        "file": "pexels-25430935-1200.webp",
+        "width": 1200,
+        "height": 1800,
+        "bytes": 93200,
+        "quality": 82,
+        "psnrDb": 42.22,
+        "sha256": "cc0b2c8421a877777fe4b89645276a3e0c44a0b07400af168fae06a8a4865404"
+      }
+    ]
+  },
+  "pexels-29346273": {
+    "title": "Colorful lifeguard tower stands on a sunny Miami Beach, Florida.",
+    "artist": "Almir reis",
+    "source": "https://www.pexels.com/photo/vibrant-lifeguard-tower-on-miami-beach-29346273/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/29346273/pexels-photo-29346273.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1800,
+    "sourceBytes": 335410,
+    "sourceSha256": "0b5fdf3727f6b5031046bb2dc2c029bb63b57615bfab79b3b24140cd0f6d5f21",
+    "variants": [
+      {
+        "file": "pexels-29346273-160.webp",
+        "width": 160,
+        "height": 240,
+        "bytes": 10528,
+        "quality": 85,
+        "psnrDb": 32.51,
+        "sha256": "b4828bfb0a2ec80f82e8d09a71ad7d6c1e03cefdab166c836f1b8724e3a9b969"
+      },
+      {
+        "file": "pexels-29346273-480.webp",
+        "width": 480,
+        "height": 720,
+        "bytes": 48018,
+        "quality": 80,
+        "psnrDb": 35.3,
+        "sha256": "b1e0af9489daa98a6dcfd3b5e5ef41db83284468f13ef5000b3affc6d381d2be"
+      },
+      {
+        "file": "pexels-29346273-960.webp",
+        "width": 960,
+        "height": 1440,
+        "bytes": 149600,
+        "quality": 80,
+        "psnrDb": 37.04,
+        "sha256": "38f5774abe7e7dd9c901462c06dde80c6bdfd76c4419dc2c4863801cea3ee777"
+      },
+      {
+        "file": "pexels-29346273-1200.webp",
+        "width": 1200,
+        "height": 1800,
+        "bytes": 241770,
+        "quality": 82,
+        "psnrDb": 38.66,
+        "sha256": "7add75259510c79baa26701e8ae243ce78739dd37bcf4c411496676df6651d3a"
+      }
+    ]
+  },
+  "pexels-35545457": {
+    "title": "Visitors gather at the famous Welcome to Las Vegas sign, a must-see landmark in Nevada.",
+    "artist": "Julito Elizalde",
+    "source": "https://www.pexels.com/photo/iconic-welcome-to-las-vegas-sign-with-crowd-35545457/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/35545457/pexels-photo-35545457.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 900,
+    "sourceBytes": 191264,
+    "sourceSha256": "ae0f2f29bc365f47c182c17df1e82b5e73f55f4692e0fd9e3c61de55cc4705b0",
+    "variants": [
+      {
+        "file": "pexels-35545457-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 10714,
+        "quality": 95,
+        "psnrDb": 30.42,
+        "sha256": "f87eeb618ef151e2fe439f31ef31d30420c8fb23ba0cca5360c1e0ec3c43ee55"
+      },
+      {
+        "file": "pexels-35545457-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 33786,
+        "quality": 80,
+        "psnrDb": 32.76,
+        "sha256": "0da40b1c5779b782668fca0fde99a06f44c360a86ae47fe02832f7c799536b57"
+      },
+      {
+        "file": "pexels-35545457-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 91992,
+        "quality": 80,
+        "psnrDb": 35.56,
+        "sha256": "9284816b1bdd32be1a23a6e2dbbc01c17302bd29ab5a565bee27303039cb1ebb"
+      },
+      {
+        "file": "pexels-35545457-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 139364,
+        "quality": 82,
+        "psnrDb": 37.63,
+        "sha256": "582382a7a0f42074a2cf3b54951f32b04050934eb0dba1df6a2507bc2e0ecedd"
+      }
+    ]
+  },
+  "pexels-356844": {
+    "title": "Iconic Statue of Liberty with a backdrop of a vibrant blue sky, symbolizing freedom and America.",
+    "artist": "Pixabay",
+    "source": "https://www.pexels.com/photo/statue-of-liberty-new-york-356844/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/356844/pexels-photo-356844.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 115630,
+    "sourceSha256": "b110f5bf533d8e2d9a5c04569f48e08c28a4418bf50240f57a03cc5c96fcfd28",
+    "variants": [
+      {
+        "file": "pexels-356844-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4180,
+        "quality": 85,
+        "psnrDb": 34.6,
+        "sha256": "979d113f80322e68383a1e5e422ec282e7ccab6b2e98571d3094e9c29002088c"
+      },
+      {
+        "file": "pexels-356844-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 17996,
+        "quality": 80,
+        "psnrDb": 35.99,
+        "sha256": "cdd1e056623fbf3eeabeb1bcdec4b8ddde040324b7b73e58da5bda1243bd8b0a"
+      },
+      {
+        "file": "pexels-356844-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 49540,
+        "quality": 80,
+        "psnrDb": 38.06,
+        "sha256": "0983d6ddbac2458040a8bf48be1ec642a503331cf30e29a7a5431bad242bb2d9"
+      },
+      {
+        "file": "pexels-356844-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 76088,
+        "quality": 82,
+        "psnrDb": 39.72,
+        "sha256": "02ac5feeecdd7ed15d7d676b7039c1238db1c6bf9c63a1ca48ff820b3745d697"
+      }
+    ]
+  },
+  "pexels-36131850": {
+    "title": "Explore the historic Alamo Mission facade in San Antonio, Texas, a symbol of American history and heritage.",
+    "artist": "Mark Direen",
+    "source": "https://www.pexels.com/photo/historic-alamo-mission-in-san-antonio-texas-36131850/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/36131850/pexels-photo-36131850.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 1800,
+    "sourceBytes": 403045,
+    "sourceSha256": "9c4551a512436a6ad895303bdc71df951e3608f8b5e51cf1e55748c2486d129a",
+    "variants": [
+      {
+        "file": "pexels-36131850-160.webp",
+        "width": 160,
+        "height": 240,
+        "bytes": 9028,
+        "quality": 85,
+        "psnrDb": 35.81,
+        "sha256": "5c0cd1aaf8d4d56759eaddd89b8f2697173ec5f8be6f17b563ec5b2e9d280273"
+      },
+      {
+        "file": "pexels-36131850-480.webp",
+        "width": 480,
+        "height": 720,
+        "bytes": 55912,
+        "quality": 80,
+        "psnrDb": 35.49,
+        "sha256": "a4beefe1d4483e956d486040e6cf079604e778500a9f522a6c21b04665bddd0a"
+      },
+      {
+        "file": "pexels-36131850-960.webp",
+        "width": 960,
+        "height": 1440,
+        "bytes": 205812,
+        "quality": 80,
+        "psnrDb": 36.33,
+        "sha256": "3b8c960ee30d45a191da42ee0c2afe03569644b6c29e84d022912da5f819cab5"
+      },
+      {
+        "file": "pexels-36131850-1200.webp",
+        "width": 1200,
+        "height": 1800,
+        "bytes": 348038,
+        "quality": 82,
+        "psnrDb": 38.16,
+        "sha256": "59f3662c425d73a65d5ac00254ff263c2ee8dd1c46a87a28b8ec9338f715b83f"
+      }
+    ]
+  },
+  "pexels-372462": {
+    "title": "Golden Gate Bridge reflecting in the water during sunset in San Francisco. Iconic architectural landmark.",
+    "artist": "Pixabay",
+    "source": "https://www.pexels.com/photo/golden-gate-bridge-san-francisco-california-372462/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/372462/pexels-photo-372462.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 646,
+    "sourceBytes": 76617,
+    "sourceSha256": "dc990672a4ccd3f925f602029274edba5c11d66a50073e8a13a7aa33ef7ac3eb",
+    "variants": [
+      {
+        "file": "pexels-372462-160.webp",
+        "width": 160,
+        "height": 86,
+        "bytes": 3494,
+        "quality": 90,
+        "psnrDb": 30.02,
+        "sha256": "07778b3fc60f1d6991cb692596b4089ecb601e81a3a11dcfa0b274d13423311a"
+      },
+      {
+        "file": "pexels-372462-480.webp",
+        "width": 480,
+        "height": 258,
+        "bytes": 10514,
+        "quality": 80,
+        "psnrDb": 34.63,
+        "sha256": "a9430f5b98acd3567505328b6c35b4c54238beda44d7f9c446c1ea9f2b37de1f"
+      },
+      {
+        "file": "pexels-372462-960.webp",
+        "width": 960,
+        "height": 517,
+        "bytes": 28376,
+        "quality": 80,
+        "psnrDb": 37.87,
+        "sha256": "5936e72f81eb8f39306609d91f447c38601af6761e32acdb8ceeb0c885d2ceaf"
+      },
+      {
+        "file": "pexels-372462-1200.webp",
+        "width": 1200,
+        "height": 646,
+        "bytes": 46334,
+        "quality": 82,
+        "psnrDb": 39.72,
+        "sha256": "9d68bc12969db04b3b15fdf323f208b51370c7f308bd663e9a7fb4f4bd06660d"
+      }
+    ]
+  },
+  "pexels-374870": {
+    "title": "A breathtaking view of Toronto's skyline featuring the iconic CN Tower at dusk.",
+    "artist": "Burst",
+    "source": "https://www.pexels.com/photo/cn-tower-in-toronto-374870/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/374870/pexels-photo-374870.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 173360,
+    "sourceSha256": "349fb718f7814b4d81d9e3c9f8381f40e471d1187d8e199996389474ff4fb8d4",
+    "variants": [
+      {
+        "file": "pexels-374870-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 3968,
+        "quality": 85,
+        "psnrDb": 32.92,
+        "sha256": "e869a9cce61a60fa7018b7eca1b6bebfe81a99f3326d017e5116c0e2a8314b6c"
+      },
+      {
+        "file": "pexels-374870-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 25528,
+        "quality": 80,
+        "psnrDb": 32.71,
+        "sha256": "f775812b45d167e284fb3c8a3657869cbf7b49e633b80b1dd727b69b75a0ea2e"
+      },
+      {
+        "file": "pexels-374870-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 86150,
+        "quality": 80,
+        "psnrDb": 34.94,
+        "sha256": "7094cf321f78b10ae36a900f05b52661418b02829435abd19d4337ddae9ac137"
+      },
+      {
+        "file": "pexels-374870-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 138730,
+        "quality": 82,
+        "psnrDb": 37.13,
+        "sha256": "ad070c798d1f0d48d31030293057a0133b85c861539ee0653a974cc258023963"
+      }
+    ]
+  },
+  "pexels-532826": {
+    "title": "Stunning daylight shot capturing the Eiffel Tower with clear blue skies in Paris.",
+    "artist": "Pixabay",
+    "source": "https://www.pexels.com/photo/eiffel-tower-paris-532826/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/532826/pexels-photo-532826.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 83860,
+    "sourceSha256": "f58c4ba6c45a77e3813d7b5e7561890d75406f73d1b8e5b380a5a276e1a47149",
+    "variants": [
+      {
+        "file": "pexels-532826-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 2084,
+        "quality": 85,
+        "psnrDb": 36.43,
+        "sha256": "9395638dde672601a93dfe8d9d158f7aa5be697c604863584c8dfa00fea0fa39"
+      },
+      {
+        "file": "pexels-532826-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 9992,
+        "quality": 80,
+        "psnrDb": 37.59,
+        "sha256": "1f71e1ec36e160ecee15869d19079983a968dcede6fbc6727786cf6bb8d30d0e"
+      },
+      {
+        "file": "pexels-532826-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 34442,
+        "quality": 80,
+        "psnrDb": 39.38,
+        "sha256": "d6d91374119255f27cbe3e2544ab7e985d996de1d96087491aad41dbdc57add2"
+      },
+      {
+        "file": "pexels-532826-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 56772,
+        "quality": 82,
+        "psnrDb": 40.96,
+        "sha256": "b672941d59bab99503b4a2566425a056d75364ceadf702738fc34570ce2f1337"
+      }
+    ]
+  },
+  "pexels-5688653": {
+    "title": "Sunlit view of the iconic Hollywood Sign on Mount Lee in Los Angeles, California.",
+    "artist": "Rafal Maciejski",
+    "source": "https://www.pexels.com/photo/hollywood-sign-on-hill-5688653/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/5688653/pexels-photo-5688653.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 899,
+    "sourceBytes": 138897,
+    "sourceSha256": "e47b7b53cf9b8859ad78c0229cc23898774ae8f8ce483a95451e557211fd38e6",
+    "variants": [
+      {
+        "file": "pexels-5688653-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 3634,
+        "quality": 85,
+        "psnrDb": 36.0,
+        "sha256": "64e22a192916454fbe25ab24adf6c8d862a04f505495eb4258dc37caca83aec9"
+      },
+      {
+        "file": "pexels-5688653-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 18704,
+        "quality": 80,
+        "psnrDb": 36.54,
+        "sha256": "d875de7e34220e45f49a895135919c3c3c880e5cb97ffc0e4bb21ad5e7bbf5c6"
+      },
+      {
+        "file": "pexels-5688653-960.webp",
+        "width": 960,
+        "height": 719,
+        "bytes": 59732,
+        "quality": 80,
+        "psnrDb": 37.77,
+        "sha256": "ef626736357c0cce0f362e345884fcf3b3d11b6069e9aad27a22a7a2ba4c026f"
+      },
+      {
+        "file": "pexels-5688653-1200.webp",
+        "width": 1200,
+        "height": 899,
+        "bytes": 98248,
+        "quality": 82,
+        "psnrDb": 39.53,
+        "sha256": "c8efe45103eb977775af79e4a7c690fbe838f479485aec7f0f41e5b76410cb2e"
+      }
+    ]
+  },
+  "pexels-976857": {
+    "title": "Capture the breathtaking beauty of the Grand Canyon's majestic landscape under dramatic skies.",
+    "artist": "Josh Sorenson",
+    "source": "https://www.pexels.com/photo/grand-canyon-976857/",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "provider": "Pexels",
+    "downloadedFrom": "https://images.pexels.com/photos/976857/pexels-photo-976857.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 150956,
+    "sourceSha256": "db9aedb4a6ccbfd07b50a5e50771bea2afe33bb41d60f7c7ffec4a4bd51a0fc1",
+    "variants": [
+      {
+        "file": "pexels-976857-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 3672,
+        "quality": 85,
+        "psnrDb": 34.6,
+        "sha256": "f074cbe332d293c98a4c046eb17faf0d6e2bdf3aa5abf7931a19cdfb79eb7eb4"
+      },
+      {
+        "file": "pexels-976857-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 19210,
+        "quality": 80,
+        "psnrDb": 35.04,
+        "sha256": "7ab3ac6388a86e3000b9de9cdc8992f37455369765cf25ade245b77b973695aa"
+      },
+      {
+        "file": "pexels-976857-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 68526,
+        "quality": 80,
+        "psnrDb": 36.34,
+        "sha256": "a84288a555c6735a6bbc7ccde81ecb971741cef9fdb5ea3e6a7360a541b53c25"
+      },
+      {
+        "file": "pexels-976857-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 116180,
+        "quality": 82,
+        "psnrDb": 38.05,
+        "sha256": "7ff19a49a19dbb8274fcaea9423ca949c58b189fa066695f0c4d9ed60024b60d"
+      }
+    ]
+  },
+  "lourdes": {
+    "title": "Sanctuary of Our Lady of Lourdes",
+    "artist": "Nick Castelli",
+    "source": "https://unsplash.com/fr/photos/un-grand-batiment-surmonte-dun-clocher-mnctB7nxJiQ",
+    "license": "Unsplash License",
+    "licenseUrl": "https://unsplash.com/license",
+    "provider": "Unsplash",
+    "downloadedFrom": "https://images.unsplash.com/photo-1641070496002-8077aefba51c?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1200",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceWidth": 1200,
+    "sourceHeight": 800,
+    "sourceBytes": 256932,
+    "sourceSha256": "cd74068227413db4f2a30125037db8a3540ae6a068a2870c951f2930c248ebdd",
+    "variants": [
+      {
+        "file": "lourdes-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 5470,
+        "quality": 85,
+        "psnrDb": 32.71,
+        "sha256": "29f5d93ea3a827a2ccddcff371d63f1293c0724cb12386dee4387cac3c7e990e"
+      },
+      {
+        "file": "lourdes-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 32006,
+        "quality": 80,
+        "psnrDb": 33.38,
+        "sha256": "f0d98cb59eb3fb3fabc271fcbdf7d04a361cd6446a589d4d8b1df5e6274b4def"
+      },
+      {
+        "file": "lourdes-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 117428,
+        "quality": 80,
+        "psnrDb": 35.13,
+        "sha256": "2901b0b01da284471af3152d6b910f2d806120994c291f5773fb352e5ac45f53"
+      },
+      {
+        "file": "lourdes-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 197644,
+        "quality": 82,
+        "psnrDb": 36.73,
+        "sha256": "fddc018e187cad5862f6c278fe11a36e2dfb18869ad7b7a8a5936f47629a059f"
+      }
+    ]
+  }
+}

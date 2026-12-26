@@ -17,14 +17,15 @@
   border-radius: var(--r-md);
   color: #fff;
   box-shadow: var(--shadow-sm);
-  transition:
-    transform 0.3s var(--ease),
-    box-shadow 0.3s var(--ease);
-  animation: cardIn 0.5s var(--ease) backwards;
+  transition: transform var(--motion-fast) var(--ease);
 }
-.favx-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-lg);
+@media (hover: hover) and (pointer: fine) {
+  .favx-card:hover {
+    transform: translateY(-2px);
+  }
+}
+.favx-card:active {
+  transform: scale(0.99);
 }
 /* Full-bleed "open this location" button. Visually empty (its accessible name
    is the aria-label) and layered under the remove button, so the two controls
@@ -66,14 +67,10 @@
   line-height: 1;
   opacity: 0.5;
   transform: rotate(-6deg);
-  transition: transform 0.45s var(--ease);
   user-select: none;
 }
 .favx-bg.has-photo .favx-emoji {
   opacity: 0;
-}
-.favx-card:hover .favx-emoji {
-  transform: rotate(0) scale(1.06);
 }
 .favx-emoji .flag {
   height: 82px;

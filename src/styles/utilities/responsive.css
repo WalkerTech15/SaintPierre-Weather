@@ -97,7 +97,7 @@
     border-right: 1px solid var(--border);
     box-shadow: var(--shadow-lg);
     transform: translateX(-105%);
-    transition: transform 0.38s var(--ease);
+    transition: transform var(--motion-panel) var(--ease);
     padding-top: var(--s-3);
   }
   .sidebar.is-open {
@@ -201,7 +201,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .theme-tiles {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .map-card,
   .chart-card,

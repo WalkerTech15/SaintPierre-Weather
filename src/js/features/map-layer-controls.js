@@ -18,6 +18,10 @@ export function updateMapLayerFades() {
       scrollWidth: row.scrollWidth,
       clientWidth: row.clientWidth,
     });
+    // These absolute fades live inside the scroller: counter its offset so
+    // both cues remain at the visible edges, including during touch scrolling.
+    const offset = Math.max(0, Math.min(row.scrollLeft, row.scrollWidth - row.clientWidth));
+    row.style.setProperty("--map-layer-scroll", `${offset}px`);
     row.querySelector(".map-layer-fade-left")?.classList.toggle("is-visible", left);
     row.querySelector(".map-layer-fade-right")?.classList.toggle("is-visible", right);
   });

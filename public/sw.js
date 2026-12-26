@@ -39,7 +39,7 @@
  *     with a Vary or Set-Cookie that would make a replay wrong.
  */
 
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `weathersphere-shell-${VERSION}`;
 const DATA_CACHE = `weathersphere-data-${VERSION}`;
 const CURRENT_CACHES = [SHELL_CACHE, DATA_CACHE];
@@ -76,7 +76,7 @@ function entryAssetsFrom(html) {
 
 /* Hosts whose GET responses are safe to reuse offline. */
 const WEATHER_HOSTS = new Set(["api.open-meteo.com", "air-quality-api.open-meteo.com"]);
-const PHOTO_HOSTS = new Set(["images.pexels.com", "upload.wikimedia.org"]);
+const PHOTO_HOSTS = new Set(["images.pexels.com", "upload.wikimedia.org", "thumb.wikimedia.org"]);
 
 /* Hosts that must NEVER be cached, checked before any allow-list.
  *

@@ -10,6 +10,8 @@
  * the photo request, the photo's provenance and the coordinates written to the
  * URL must all describe the SAME country. */
 import { test, expect, installMocks, json, reverseCoordsFrom, photoProxyPayload } from "./mocks.js";
+import { LOCATIONS } from "../src/js/data/locations.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
 
 /* One MapTiler feature. `context` entries are "type:Name" or "type:Name|ISO". */
 function feature(id, text, type, context, center, cc, extra = {}) {
@@ -377,22 +379,22 @@ test.describe("an exact country name ranks the country first", () => {
       /* the URL carries the country's own coordinates */
       await expect.poll(() => inside(selFromUrl(page), c.bounds)).toBe(true);
 
-      /* the photo was asked for the country by name — never the namesake's region.
-         (The dropdown's own row thumbnails — see features/search.js — can add
-         entries of their own before or after this one; waiting for the
-         country's own query specifically, rather than "whatever landed
-         first", is what keeps this assertion meaningful regardless of which
-         row's thumbnail lookup happens to resolve first.) */
-      await expect
-        .poll(() => photoQueries.some((q) => q.includes(c.en) || q.includes(c.fr)))
-        .toBe(true);
-      expect(photoQueries.join(" | ")).not.toContain(c.namesakeRegion);
-
-      /* and it never claims to be a photo of the exact place */
+      const reviewed = LOCATIONS.find(
+        (loc) => loc.kind === "country" && loc.cc.toLowerCase() === c.cc,
+      );
+      const photoSlot = page.locator("#heroLandmark .loc-photo");
       const credit = page.locator("#heroInner .loc-credit");
-      if (await credit.count()) {
-        await expect(credit).not.toHaveAttribute("data-provenance", "exact");
+      if (reviewed) {
+        const photo = reviewedPhotoFor(reviewed);
+        await expect(photoSlot).toHaveAttribute("data-photo-confidence", "regional");
+        await expect(credit).toHaveAttribute("href", photo.link);
+        await expect(credit).toHaveAttribute("data-provenance", "country");
+      } else {
+        await expect(photoSlot).toHaveAttribute("data-photo-confidence", "none");
+        await expect(credit).toHaveCount(0);
       }
+      // Never use a stock query to select a country or its namesake's picture.
+      expect(photoQueries).toEqual([]);
     });
 
     test(`${c.en}, ${c.namesakeRegion}: choosing it deliberately follows the namesake everywhere`, async ({
@@ -412,11 +414,12 @@ test.describe("an exact country name ranks the country first", () => {
         page.locator(`#heroInner img[src*='/countries/${c.namesakeCc}.']`).first(),
       ).toBeAttached();
       await expect.poll(() => near(selFromUrl(page), c.namesake.center, 0.05)).toBe(true);
-      /* The dropdown's own row thumbnails (features/search.js) can record a
-         query of their own — for the country row shown a moment earlier —
-         before the namesake's own hero photo is asked for, so this waits for
-         THAT specific query rather than just "any query at all". */
-      await expect.poll(() => photoQueries.some((q) => q.includes(c.namesakeRegion))).toBe(true);
+      await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+        "data-photo-confidence",
+        "none",
+      );
+      await expect(page.locator("#heroInner .loc-credit")).toHaveCount(0);
+      expect(photoQueries).toEqual([]);
     });
   }
 });

@@ -233,8 +233,10 @@ export const I18N = {
 
     insights: "Weather insights",
     insightUvTitle: "UV protection",
-    insightUvLow: "UV is low today — no sunscreen needed for short trips outside.",
-    insightUvHigh: "Strong UV around midday. Sunscreen and sunglasses recommended.",
+    insightUvLow:
+      "The forecast daily UV peak is below 3. Consider protection for prolonged exposure or sensitive skin.",
+    insightUvHigh:
+      "The forecast daily UV peak is 3 or higher. Seek shade, wear protective clothing and sunglasses, and use sunscreen.",
     insightWindTitle: "Wind",
     insightWindCalm: "Calm winds all day — perfect for cycling or a picnic.",
     insightWindStrong: "Gusty winds expected. Secure loose items outdoors.",
@@ -497,8 +499,9 @@ export const I18N = {
       "Your location is used only after you grant permission, to show local weather. Necessary coordinates may be sent to the weather or geocoding services used by the application. Saint-Pierre Weather does not operate a user-account database.",
     aboutEduNote:
       "Saint-Pierre Weather is an educational school project and does not replace official meteorological services.",
-    feat1T: "Accurate data",
-    feat1X: "We use reliable data sources and advanced weather models to guarantee accuracy.",
+    feat1T: "Weather data and models",
+    feat1X:
+      "We use established weather data sources and forecast models. Conditions and forecasts may differ from actual weather.",
     feat2T: "Regular updates",
     feat2X: "Weather conditions are refreshed regularly to provide recent information.",
     feat3T: "Elegant interface",
@@ -533,6 +536,7 @@ export const I18N = {
     srcEsri: "High-resolution satellite imagery.",
     srcMaptiler: "Vector map tiles & geocoding (satellite hybrid style).",
     srcPexels: "Free location & landmark photography.",
+    srcUnsplash: "Reviewed landmark photography, credited on each image.",
     srcBigdatacloud: "Fallback reverse geocoding used to identify a location.",
     srcWikimedia: "Freely licensed place photos, credited on each image.",
     srcOpenWeather: "Cloud cover for the map's Clouds layer.",
@@ -542,7 +546,8 @@ export const I18N = {
     srcMapillary: "Street-level photos of small places (CC BY-SA), credited on each image.",
     compareSource: "Weather and air quality: {provider}.",
     srcNote: "Data may be subject to slight variations.",
-    contactNote: "Saint-Pierre Weather is a student project built for school. It has no support address.",
+    contactNote:
+      "Saint-Pierre Weather is a student project built for school. It has no support address.",
     helpTitle: "Help centre",
     helpSub: "Find the main features of Saint-Pierre Weather and how to use them.",
     helpSearchT: "Search for a place",
@@ -567,15 +572,15 @@ export const I18N = {
       "Yes. Click or tap a point on the map to identify the nearest place and view its weather.",
     faqDataQ: "Are the weather alerts official?",
     faqDataA:
-      "No. Saint-Pierre Weather is a school project and does not replace official weather warnings.",
+      "The app displays official US National Weather Service alerts where coverage is available. Forecast-based advisories are not official alerts; always check your local meteorological authority.",
     privacyTitle: "Privacy",
     privacySub: "A clear explanation of the information Saint-Pierre Weather uses and stores.",
     privacyLocalT: "Stored on this device",
     privacyLocalX:
-      "Your display preferences and favourites stay in this browser. Recent searches are stored only when you turn that option on.",
+      "Display preferences, favorites, comparison choices, the last manually selected place and in-app alert records stay in this browser. Recent searches are saved only if enabled. Device coordinates are used only during the current page session and are not saved to browser storage.",
     privacyLocationT: "Your location",
     privacyLocationX:
-      "Your position is used only after your browser gives permission. You can change that permission in your browser settings.",
+      "Device location is used only after you grant browser permission. Coordinates of selected places, search terms and necessary map, weather and photo requests may be sent to external data providers listed under Data sources on the About page. You can revoke device location permission in browser settings.",
     privacyAccountsT: "No user account",
     privacyAccountsX:
       "Saint-Pierre Weather does not require an account and does not operate a user-profile database.",
@@ -585,7 +590,7 @@ export const I18N = {
     privacyKicker: "Your privacy at a glance",
     privacyPromiseT: "No account. No user profile.",
     privacyPromiseX:
-      "Saint-Pierre Weather stores only the preferences you choose to keep in this browser.",
+      "Preferences, favorites and optional recent searches are stored in this browser. Requests to external data providers and the hosting service may expose your IP address and requested data under their own privacy policies.",
     privacyRecentsT: "Recent searches",
     privacyRecentsX:
       "Recent locations are optional, limited to five places and can be cleared at any time.",
@@ -604,6 +609,11 @@ export const I18N = {
     themeSub: "Customise the appearance of the interface.",
     themeLight: "Light",
     themeDark: "Dark",
+    forecastPoint: "Forecast point: {point} (not the whole area)",
+    forecastPointUnknown: "Forecast for one selected point, not the whole area",
+    uvDailyPeak: "Daily UV peak",
+    uvUnavailable: "UV forecast unavailable; check local weather guidance.",
+    themeCharcoal: "Charcoal",
     themeSystem: "System",
     setTime: "Time",
     setTimeSub: "Choose how the local clock is displayed.",
@@ -898,8 +908,10 @@ export const I18N = {
 
     insights: "Analyses météo",
     insightUvTitle: "Protection UV",
-    insightUvLow: "UV faible aujourd'hui — pas besoin de crème solaire pour de courtes sorties.",
-    insightUvHigh: "UV fort autour de midi. Crème solaire et lunettes recommandées.",
+    insightUvLow:
+      "Le maximum quotidien prévu de l’indice UV est inférieur à 3. Pensez à vous protéger en cas d’exposition prolongée ou de peau sensible.",
+    insightUvHigh:
+      "Le maximum quotidien prévu de l’indice UV est de 3 ou plus. Privilégiez l’ombre, portez des vêtements protecteurs et des lunettes de soleil, et utilisez une crème solaire.",
     insightWindTitle: "Vent",
     insightWindCalm: "Vent calme toute la journée — parfait pour le vélo ou un pique-nique.",
     insightWindStrong: "Rafales attendues. Sécurisez les objets légers à l'extérieur.",
@@ -1160,9 +1172,9 @@ export const I18N = {
       "Votre position n'est utilisée qu'après votre autorisation, afin d'afficher la météo locale. Les coordonnées nécessaires peuvent être transmises aux services météo ou de géocodage utilisés par l'application. Saint-Pierre Weather ne gère pas de base de données de comptes utilisateurs.",
     aboutEduNote:
       "Saint-Pierre Weather est un projet scolaire à vocation pédagogique et ne remplace pas les services météorologiques officiels.",
-    feat1T: "Données précises",
+    feat1T: "Données et modèles météo",
     feat1X:
-      "Nous utilisons des sources de données fiables et des modèles météorologiques avancés pour garantir l'exactitude.",
+      "Nous utilisons des sources de données et des modèles météo reconnus. Les conditions et prévisions peuvent différer de la météo réelle.",
     feat2T: "Mises à jour régulières",
     feat2X:
       "Les conditions météo sont actualisées régulièrement afin de vous fournir des informations récentes.",
@@ -1199,6 +1211,7 @@ export const I18N = {
     srcEsri: "Imagerie satellite haute résolution.",
     srcMaptiler: "Tuiles vectorielles et géocodage (style satellite hybride).",
     srcPexels: "Photos gratuites de lieux et monuments.",
+    srcUnsplash: "Photos de monuments vérifiées, créditées sur chaque image.",
     srcBigdatacloud: "Géocodage inverse de secours pour identifier une position.",
     srcWikimedia: "Photos de lieux sous licence libre, créditées sur chaque image.",
     srcOpenWeather: "Couverture nuageuse de la couche Nuages de la carte.",
@@ -1212,7 +1225,8 @@ export const I18N = {
     contactNote:
       "Saint-Pierre Weather est un projet scolaire réalisé par un élève. Il n'a pas d'adresse de contact.",
     helpTitle: "Aide",
-    helpSub: "Retrouvez les principales fonctionnalités de Saint-Pierre Weather et leur utilisation.",
+    helpSub:
+      "Retrouvez les principales fonctionnalités de Saint-Pierre Weather et leur utilisation.",
     helpSearchT: "Rechercher un lieu",
     helpSearchX:
       "Utilisez la barre de recherche pour trouver une ville, un village, une région, un État, une province ou un pays.",
@@ -1237,16 +1251,16 @@ export const I18N = {
       "Oui. Cliquez ou touchez un point sur la carte pour identifier le lieu le plus proche et consulter sa météo.",
     faqDataQ: "Les alertes météo sont-elles officielles ?",
     faqDataA:
-      "Non. Saint-Pierre Weather est un projet scolaire et ne remplace pas les alertes météorologiques officielles.",
+      "L’application affiche les alertes officielles du National Weather Service des États-Unis lorsque la couverture est disponible. Les conseils issus des prévisions ne sont pas des alertes officielles ; consultez toujours votre service météorologique local.",
     privacyTitle: "Confidentialité",
     privacySub:
       "Une explication claire des informations utilisées et enregistrées par Saint-Pierre Weather.",
     privacyLocalT: "Enregistré sur cet appareil",
     privacyLocalX:
-      "Vos préférences d'affichage et vos favoris restent dans ce navigateur. Les recherches récentes ne sont enregistrées que si vous activez cette option.",
+      "Les préférences d’affichage, les favoris, les choix de comparaison, le dernier lieu sélectionné manuellement et les alertes dans l’application restent dans ce navigateur. Les recherches récentes ne sont enregistrées que si vous activez cette option. Les coordonnées de l’appareil ne sont utilisées que pendant la session de la page et ne sont pas enregistrées dans le navigateur.",
     privacyLocationT: "Votre localisation",
     privacyLocationX:
-      "Votre position est utilisée seulement après l'autorisation de votre navigateur. Vous pouvez modifier cette autorisation dans les réglages du navigateur.",
+      "La position de votre appareil est utilisée uniquement après votre autorisation. Les coordonnées des lieux sélectionnés, les termes de recherche et les requêtes nécessaires aux cartes, à la météo et aux photos peuvent être transmis aux fournisseurs externes listés dans les sources de données de la page À propos. Vous pouvez retirer votre autorisation dans le navigateur.",
     privacyAccountsT: "Aucun compte utilisateur",
     privacyAccountsX:
       "Saint-Pierre Weather ne nécessite pas de compte et ne gère pas de base de données de profils utilisateurs.",
@@ -1256,7 +1270,7 @@ export const I18N = {
     privacyKicker: "Votre confidentialité en bref",
     privacyPromiseT: "Aucun compte. Aucun profil utilisateur.",
     privacyPromiseX:
-      "Saint-Pierre Weather enregistre uniquement les préférences que vous choisissez de conserver dans ce navigateur.",
+      "Les préférences, favoris et recherches récentes facultatives sont enregistrés dans ce navigateur. Les requêtes adressées aux fournisseurs externes et à l’hébergeur peuvent leur communiquer votre adresse IP et les données demandées, selon leurs propres politiques de confidentialité.",
     privacyRecentsT: "Recherches récentes",
     privacyRecentsX:
       "Les lieux récents sont facultatifs, limités à cinq et peuvent être effacés à tout moment.",
@@ -1275,6 +1289,11 @@ export const I18N = {
     themeSub: "Personnalisez l'apparence de l'interface.",
     themeLight: "Clair",
     themeDark: "Sombre",
+    forecastPoint: "Point de prévision : {point} (pas toute la zone)",
+    forecastPointUnknown: "Prévisions pour un point sélectionné, pas toute la zone",
+    uvDailyPeak: "Indice UV maximal du jour",
+    uvUnavailable: "Prévision UV indisponible ; consultez les recommandations météo locales.",
+    themeCharcoal: "Anthracite",
     themeSystem: "Système",
     setTime: "Heure",
     setTimeSub: "Choisissez comment l'horloge locale est affichée.",

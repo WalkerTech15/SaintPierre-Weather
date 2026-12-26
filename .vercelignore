@@ -1,0 +1,2 @@
+# Keep Node test modules out of the public Functions route directory.
+/api/*.test.js

@@ -6,6 +6,7 @@
   max-width: 1520px;
   margin: 0 auto;
   min-height: calc(100vh - var(--topnav-h));
+  min-height: calc(100dvh - var(--topnav-h));
 }
 
 .main {
@@ -19,12 +20,12 @@
 }
 .view.is-visible {
   display: block;
-  animation: viewIn 0.45s var(--ease);
+  animation: viewIn var(--motion-base) var(--ease);
 }
 @keyframes viewIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;

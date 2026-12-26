@@ -27,11 +27,7 @@ const PNG = Buffer.concat([
   Buffer.alloc(32, 1),
 ]);
 
-const bytesResponse = (status, bytes = PNG) => ({
-  ok: status >= 200 && status < 300,
-  status,
-  arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
-});
+const bytesResponse = (status, bytes = PNG) => new Response(bytes, { status });
 
 function stubFetch(impl) {
   const calls = [];
@@ -175,6 +171,7 @@ describe("cloudsResponse — the shared core", () => {
     const { fetchImpl, calls } = stubFetch(() => bytesResponse(200));
     await cloudsResponse(TILE, { apiKey: KEY, fetchImpl, timeoutMs: 1234 });
     expect(calls[0].init.signal).toBeInstanceOf(AbortSignal);
+    expect(calls[0].init.redirect).toBe("error");
   });
 
   it("refuses a 200 that is not a PNG (an HTML or JSON body is never relayed as an image)", async () => {
@@ -192,6 +189,22 @@ describe("cloudsResponse — the shared core", () => {
     const huge = Buffer.concat([PNG, Buffer.alloc(600 * 1024)]);
     const { fetchImpl } = stubFetch(() => bytesResponse(200, huge));
     expect((await cloudsResponse(TILE, { apiKey: KEY, fetchImpl })).status).toBe(502);
+  });
+
+  it("cancels a chunked body immediately when it crosses the limit", async () => {
+    const cancelled = vi.fn();
+    let chunks = 0;
+    const stream = new ReadableStream({
+      pull(controller) {
+        chunks += 1;
+        controller.enqueue(new Uint8Array(256 * 1024));
+      },
+      cancel: cancelled,
+    });
+    const { fetchImpl } = stubFetch(() => new Response(stream, { status: 200 }));
+    expect((await cloudsResponse(TILE, { apiKey: KEY, fetchImpl })).status).toBe(502);
+    expect(cancelled).toHaveBeenCalledOnce();
+    expect(chunks).toBeLessThan(6);
   });
 
   it("never puts the key in any response it builds", async () => {

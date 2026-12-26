@@ -18,7 +18,13 @@ function safeProviderUrl(value, hostname, maxLength = 2048) {
   if (typeof value !== "string" || value.length > maxLength) return "";
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || url.hostname !== hostname || url.username || url.password) {
+    if (
+      url.protocol !== "https:" ||
+      url.hostname !== hostname ||
+      url.port ||
+      url.username ||
+      url.password
+    ) {
       return "";
     }
     return value;
@@ -51,6 +57,7 @@ export function toPhotoPayload(photo) {
 function send(res, status, payload) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  if (status === 429) res.setHeader("Retry-After", "60");
   res.setHeader("Cache-Control", status === 200 ? "public, max-age=600" : "no-store");
   return res.status(status).json(payload);
 }
@@ -83,6 +90,7 @@ export default async function handler(req, res) {
           Authorization: key,
           Accept: "application/json",
         },
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
 
@@ -128,6 +136,7 @@ export default async function handler(req, res) {
           Authorization: key,
           Accept: "application/json",
         },
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
     );

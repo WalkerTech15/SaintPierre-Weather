@@ -183,12 +183,12 @@ describe("normalizeForecast", () => {
     expect(wx.current.gust).toBeNull();
     expect(wx.current.precip).toBeNull();
     expect(wx.current.snowfall).toBeNull();
-    expect(wx.current.uv).toBe(0);
+    expect(wx.current.uv).toBeNull();
     expect(wx.current.visibility).toBe(10);
     expect(wx.current.dewPoint).toBe(0);
     expect(wx.current.rainProb).toBe(0);
     expect(wx.daily[0].rainProb).toBe(0);
-    expect(wx.daily[0].uvMax).toBe(0);
+    expect(wx.daily[0].uvMax).toBeNull();
     expect(wx.daily[0].windMax).toBe(0);
   });
 

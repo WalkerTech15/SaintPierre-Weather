@@ -70,6 +70,9 @@ const DEFAULT_RADIUS_M = 800;
 const THUMB_HOST_PATTERN = /^https:\/\/[a-z0-9._-]+\.(mapillary\.com|fbcdn\.net|facebook\.com)\//i;
 
 function finiteOrNull(value, limit) {
+  if (typeof value !== "number" && (typeof value !== "string" || value.trim() === "")) {
+    return null;
+  }
   const n = typeof value === "number" ? value : Number(value);
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
@@ -121,6 +124,7 @@ function toImagePayload(image) {
 function send(res, status, payload) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  if (status === 429) res.setHeader("Retry-After", "60");
   /* The image URLs in this body are signed and expire, so the body is only
      briefly reusable. Short, and never by a shared cache. */
   res.setHeader("Cache-Control", status === 200 ? "private, max-age=300" : "no-store");
@@ -154,6 +158,7 @@ export default async function handler(req, res) {
         /* The token travels in the Authorization header, never in the URL —
            query strings end up in access logs, proxies and Referer headers. */
         headers: { Authorization: `OAuth ${token}`, Accept: "application/json" },
+        redirect: "error",
         signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       },
     );

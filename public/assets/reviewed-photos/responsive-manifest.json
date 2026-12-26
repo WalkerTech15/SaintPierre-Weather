@@ -1,0 +1,605 @@
+{
+  "france": {
+    "title": "File:Landscape in Peyriac-de-Mer, february 2018 (05).jpg",
+    "artist": "Christian Ferrer",
+    "source": "https://commons.wikimedia.org/wiki/File:Landscape_in_Peyriac-de-Mer,_february_2018_(05).jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "france.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 797,
+    "sourceBytes": 165715,
+    "sourceSha256": "288972df20c6c9a4dcd1029f6d7f53c50aae2994771be7864d3a02d420f320ac",
+    "variants": [
+      {
+        "file": "france-160.webp",
+        "width": 160,
+        "height": 100,
+        "bytes": 2920,
+        "quality": 85,
+        "psnrDb": 36.54,
+        "sha256": "12c4b79588a2c600ed88311367c014f0dcc26102175878c6fa4a45564a633d36"
+      },
+      {
+        "file": "france-480.webp",
+        "width": 480,
+        "height": 299,
+        "bytes": 13410,
+        "quality": 80,
+        "psnrDb": 37.62,
+        "sha256": "14d30f996e859e003fb3de02e29a4124650850184043b51d53f88356b92929c8"
+      },
+      {
+        "file": "france-960.webp",
+        "width": 960,
+        "height": 598,
+        "bytes": 47968,
+        "quality": 80,
+        "psnrDb": 38.15,
+        "sha256": "92a00ea32c89c1c901b961ff25b5570c5bc7a112c40df4ca8e1c0102171ce1dd"
+      },
+      {
+        "file": "france-1200.webp",
+        "width": 1200,
+        "height": 747,
+        "bytes": 77948,
+        "quality": 82,
+        "psnrDb": 38.94,
+        "sha256": "ae60030bd89773a037efe70820ed9d50a81772be71d7975ba992b804c731cf41"
+      }
+    ]
+  },
+  "vietnam": {
+    "title": "File:Trang An Landscape Complex, Ninh Binh Province, Vietnam, 20240202 1340 5144.jpg",
+    "artist": "Jakub Hałun",
+    "source": "https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1340_5144.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "vietnam.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 855,
+    "sourceBytes": 373297,
+    "sourceSha256": "2ba5e9c751ad8376826caf1b4f5108c5190b59a772510988af3113add90d4e5f",
+    "variants": [
+      {
+        "file": "vietnam-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4906,
+        "quality": 85,
+        "psnrDb": 33.38,
+        "sha256": "a33c9bbbca25a65d69a0fc7a41524158e31ce1c70ea710811e4fb5ed0f999e20"
+      },
+      {
+        "file": "vietnam-480.webp",
+        "width": 480,
+        "height": 321,
+        "bytes": 36964,
+        "quality": 80,
+        "psnrDb": 33.45,
+        "sha256": "2bc4f186bb041d2a1e2a10bc3e2948b077ed7ac30aada91bfd097947b5bfab20"
+      },
+      {
+        "file": "vietnam-960.webp",
+        "width": 960,
+        "height": 641,
+        "bytes": 154214,
+        "quality": 80,
+        "psnrDb": 34.76,
+        "sha256": "a100ea799d8c87860782a0f0eefea157ff978cd09196a4f2019baea0caf0cb4a"
+      },
+      {
+        "file": "vietnam-1200.webp",
+        "width": 1200,
+        "height": 802,
+        "bytes": 251360,
+        "quality": 82,
+        "psnrDb": 35.92,
+        "sha256": "261241413ea621996ab34dbaa50d84be87f7fc931a51bda50ede3f876cb2aaed"
+      }
+    ]
+  },
+  "japan": {
+    "title": "File:Ginkakuji Temple View - panoramio.jpg",
+    "artist": "Nagono",
+    "source": "https://commons.wikimedia.org/wiki/File:Ginkakuji_Temple_View_-_panoramio.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "japan.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 960,
+    "sourceBytes": 333327,
+    "sourceSha256": "49d1e764cb663bacd9d32f18e792f9fbe3e7f16a447381c214a8bf8201973105",
+    "variants": [
+      {
+        "file": "japan-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 5338,
+        "quality": 85,
+        "psnrDb": 35.51,
+        "sha256": "c3f2d9ac34a4dc4a55cac645bfce549c58da01b4b0c3960183dc7e9a5265afb4"
+      },
+      {
+        "file": "japan-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 31508,
+        "quality": 80,
+        "psnrDb": 34.76,
+        "sha256": "6e86cad3c446a64248d1797ae89d8facc3cc2891490c069c7d65e4e2083d76c9"
+      },
+      {
+        "file": "japan-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 121740,
+        "quality": 80,
+        "psnrDb": 35.45,
+        "sha256": "1815b2693505b3f6bbc6d53d3bd010e13ae42938045c89fb7373d4674611ed7e"
+      },
+      {
+        "file": "japan-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 193822,
+        "quality": 82,
+        "psnrDb": 36.31,
+        "sha256": "b2aea300574d79b31bd10a071d3debf30273e6ef6ae60d1dbffda20267de5ccd"
+      }
+    ]
+  },
+  "paristx": {
+    "title": "File:Paris Texas Eiffel.jpg",
+    "artist": "Jeanne Boleyn (talk)",
+    "source": "https://commons.wikimedia.org/wiki/File:Paris_Texas_Eiffel.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "paristx.jpg",
+    "sourceWidth": 758,
+    "sourceHeight": 1124,
+    "sourceBytes": 631014,
+    "sourceSha256": "e44fce6b2b81d2bb9db7fc552e2592c02bc2642323b8c24bd4a9bcd53a039af6",
+    "variants": [
+      {
+        "file": "paristx-160.webp",
+        "width": 160,
+        "height": 237,
+        "bytes": 5460,
+        "quality": 85,
+        "psnrDb": 37.4,
+        "sha256": "122277d1d677cc9b9bc1b69bb96ea3af885ba057f4454dde51339534ac2fe784"
+      },
+      {
+        "file": "paristx-480.webp",
+        "width": 480,
+        "height": 712,
+        "bytes": 26998,
+        "quality": 80,
+        "psnrDb": 37.86,
+        "sha256": "37c0b95aa66658afacbaaaa5e84ff47fb0952889729cc6bbc134dd6e7da3ceaa"
+      },
+      {
+        "file": "paristx-758.webp",
+        "width": 758,
+        "height": 1124,
+        "bytes": 50930,
+        "quality": 80,
+        "psnrDb": 38.74,
+        "sha256": "264f41085f075b71a1ece1ea54433f60ba692bd84859c17dda7b768eb27bfc55"
+      }
+    ]
+  },
+  "parison": {
+    "title": "File:Paris Ontario 2008 1.JPG",
+    "artist": "Balcer",
+    "source": "https://commons.wikimedia.org/wiki/File:Paris_Ontario_2008_1.JPG",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "parison.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 960,
+    "sourceBytes": 406152,
+    "sourceSha256": "9bca2cf3930011e05d2e9c971aae730efc00b460af7fbad27228f17fe6cae072",
+    "variants": [
+      {
+        "file": "parison-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 5730,
+        "quality": 85,
+        "psnrDb": 34.84,
+        "sha256": "1d437e4dadc7e8fe0ba4aec5284a45a468405866cced2b052cf01a73af896228"
+      },
+      {
+        "file": "parison-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 38120,
+        "quality": 80,
+        "psnrDb": 34.35,
+        "sha256": "bbfbb87d4c9b641b4d990eeaaba19810f128cc9a12bd0bc5d3934ab3e7858c1a"
+      },
+      {
+        "file": "parison-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 152122,
+        "quality": 80,
+        "psnrDb": 35.08,
+        "sha256": "f8f54f6d8d181c21532eee7cc35c38da1569fb0e438aacff4a47cef05800893c"
+      },
+      {
+        "file": "parison-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 253244,
+        "quality": 82,
+        "psnrDb": 36.15,
+        "sha256": "9549df0ad63cc5aa7ac2c69f439bde75e0a1688edbf88fc4c0663331e89f6075"
+      }
+    ]
+  },
+  "usa": {
+    "title": "File:Tunnel view, Yosemite.jpg",
+    "artist": "Ted Wakabayashi",
+    "source": "https://commons.wikimedia.org/wiki/File:Tunnel_view,_Yosemite.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "usa.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 856,
+    "sourceBytes": 555469,
+    "sourceSha256": "67c3087b3f9e668590d11f7f36c9af15f7a7a1456eac021476b81731d1d9a402",
+    "variants": [
+      {
+        "file": "usa-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 4694,
+        "quality": 85,
+        "psnrDb": 34.64,
+        "sha256": "0e872707ab1c5ae9f61d095c426849657b8c300f77fe9ebe88f2f3aa6009c140"
+      },
+      {
+        "file": "usa-480.webp",
+        "width": 480,
+        "height": 321,
+        "bytes": 24632,
+        "quality": 80,
+        "psnrDb": 35.07,
+        "sha256": "0e662c31e16f3e4b97129cc859c51a89103747eecfd88f4233dd4b27f4bc8a3d"
+      },
+      {
+        "file": "usa-960.webp",
+        "width": 960,
+        "height": 642,
+        "bytes": 78944,
+        "quality": 80,
+        "psnrDb": 36.24,
+        "sha256": "a2c4b218c6178e837c6140d0affb9e263e3e471db07597aa7fa4b215bb211396"
+      },
+      {
+        "file": "usa-1200.webp",
+        "width": 1200,
+        "height": 802,
+        "bytes": 121696,
+        "quality": 82,
+        "psnrDb": 37.23,
+        "sha256": "bea6f09c4fab7ba32d3b8f848dcf52ede10189863cc459a273c0acb46984f203"
+      }
+    ]
+  },
+  "canada": {
+    "title": "File:Moraine Lake - Banff National Park - Alberta.jpg",
+    "artist": "Ashish Pithadiya Photography",
+    "source": "https://commons.wikimedia.org/wiki/File:Moraine_Lake_-_Banff_National_Park_-_Alberta.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "canada.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 960,
+    "sourceBytes": 446853,
+    "sourceSha256": "8ca78bd70d76737f068b48c65c8d7a19db485fc858994a19781b14ebeaec911f",
+    "variants": [
+      {
+        "file": "canada-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 5176,
+        "quality": 85,
+        "psnrDb": 33.24,
+        "sha256": "19f85566492a5774df0df114ee00a78bdab5556f5743026f2293e30867f373ef"
+      },
+      {
+        "file": "canada-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 39428,
+        "quality": 80,
+        "psnrDb": 33.77,
+        "sha256": "37d4ef2daf2ea732bd79cc2084560c6bb62f38276de8a023b07aff70eec91bc5"
+      },
+      {
+        "file": "canada-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 179586,
+        "quality": 80,
+        "psnrDb": 34.27,
+        "sha256": "0c672196383129c93b41e9253c94473a595fcf0a5455e0ca1abf3f5abf7b575b"
+      },
+      {
+        "file": "canada-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 302980,
+        "quality": 82,
+        "psnrDb": 34.98,
+        "sha256": "3ba63bc5c38ba848f7c15ebf1136e19e71e3632982428ab537d09dce86364269"
+      }
+    ]
+  },
+  "germany": {
+    "title": "File:Exterior of Neuschwanstein Castle 01.jpg",
+    "artist": "Wilfredo Rodríguez (Wilfredor)",
+    "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_Neuschwanstein_Castle_01.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "germany.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 937,
+    "sourceBytes": 266470,
+    "sourceSha256": "a1f7def8942242cae042110afe59cd4f466d3ee75929cc90c6ebf2bc3b362ba2",
+    "variants": [
+      {
+        "file": "germany-160.webp",
+        "width": 160,
+        "height": 117,
+        "bytes": 3516,
+        "quality": 85,
+        "psnrDb": 36.17,
+        "sha256": "163b052fc1b5a9b3064a5b868e488d149221c5e6519f958b756589fa2c304ad1"
+      },
+      {
+        "file": "germany-480.webp",
+        "width": 480,
+        "height": 351,
+        "bytes": 20746,
+        "quality": 80,
+        "psnrDb": 35.95,
+        "sha256": "6a9610d45a6ec987e4bb5d978e5447e3a72bdd46238a1f2aebccb96e89e7a149"
+      },
+      {
+        "file": "germany-960.webp",
+        "width": 960,
+        "height": 703,
+        "bytes": 89540,
+        "quality": 80,
+        "psnrDb": 36.37,
+        "sha256": "525b834b1f12485bbfe32c789b1f61edd735a5f5bd2632f64e8575f6f5417bab"
+      },
+      {
+        "file": "germany-1200.webp",
+        "width": 1200,
+        "height": 878,
+        "bytes": 151992,
+        "quality": 82,
+        "psnrDb": 37.37,
+        "sha256": "9f94da09f07a5f6ec974db818b8cf1ff1a70c85cb35716ad756341f1106cc576"
+      }
+    ]
+  },
+  "uk": {
+    "title": "File:Lakeside landscape - Flickr - Paul Stevenson.jpg",
+    "artist": "Paul Stevenson from  Leeds, UK",
+    "source": "https://commons.wikimedia.org/wiki/File:Lakeside_landscape_-_Flickr_-_Paul_Stevenson.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "uk.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 848,
+    "sourceBytes": 251559,
+    "sourceSha256": "c718b93c24268a4daeb4bed2cbac718b813b017f40d24566a6c60933281a756b",
+    "variants": [
+      {
+        "file": "uk-160.webp",
+        "width": 160,
+        "height": 106,
+        "bytes": 4196,
+        "quality": 85,
+        "psnrDb": 33.85,
+        "sha256": "068df0b86875cbcb495d358034276e3e7303de41c84189a6bfcf7b59be4a5b94"
+      },
+      {
+        "file": "uk-480.webp",
+        "width": 480,
+        "height": 318,
+        "bytes": 23500,
+        "quality": 80,
+        "psnrDb": 33.69,
+        "sha256": "92d50e944d79e6b7773c0c1aa37891ca3528eb0fb5cade85ddf8c12a1ae0956c"
+      },
+      {
+        "file": "uk-960.webp",
+        "width": 960,
+        "height": 636,
+        "bytes": 86840,
+        "quality": 80,
+        "psnrDb": 35.27,
+        "sha256": "bb2041e607842a6be14cfbb7a7c93ac7810793442607893dd9e111c7f8010449"
+      },
+      {
+        "file": "uk-1200.webp",
+        "width": 1200,
+        "height": 795,
+        "bytes": 137054,
+        "quality": 82,
+        "psnrDb": 36.4,
+        "sha256": "2ee74e5a5b5021867045dacb0c1aad9389a6c8b666496313d249cbb7e3eae07e"
+      }
+    ]
+  },
+  "australia": {
+    "title": "File:The Twelve Apostles, The Great Ocean Road, Victoria, Australia.jpg",
+    "artist": "Jess miller",
+    "source": "https://commons.wikimedia.org/wiki/File:The_Twelve_Apostles,_The_Great_Ocean_Road,_Victoria,_Australia.jpg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "australia.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 853,
+    "sourceBytes": 253902,
+    "sourceSha256": "78e32429378cce1393e7cce30502112e16238bb1a6293a2b3b59857d2878f659",
+    "variants": [
+      {
+        "file": "australia-160.webp",
+        "width": 160,
+        "height": 107,
+        "bytes": 3734,
+        "quality": 85,
+        "psnrDb": 36.29,
+        "sha256": "684bc2f7026a194631164039aef39fd3a0bd79df8e3816878942a0454a4c67db"
+      },
+      {
+        "file": "australia-480.webp",
+        "width": 480,
+        "height": 320,
+        "bytes": 19422,
+        "quality": 80,
+        "psnrDb": 36.16,
+        "sha256": "b57a27248c12d4f035524b19a1fe394cb0ec40ac10d08343608bdd5032a85f67"
+      },
+      {
+        "file": "australia-960.webp",
+        "width": 960,
+        "height": 640,
+        "bytes": 84212,
+        "quality": 80,
+        "psnrDb": 36.69,
+        "sha256": "28ba69a45436128821f1bbfb8d4c60fdac873918410f51c0a88291c75afe0495"
+      },
+      {
+        "file": "australia-1200.webp",
+        "width": 1200,
+        "height": 800,
+        "bytes": 138174,
+        "quality": 82,
+        "psnrDb": 37.37,
+        "sha256": "1c6325f4e5a2d38db9272b434b87cdacab358c9cdd7e182a7f320d580fbfa3c3"
+      }
+    ]
+  },
+  "italy": {
+    "title": "File:I cipressi della Val D'Orcia.jpg",
+    "artist": "Carlo cattaneo fotografie",
+    "source": "https://commons.wikimedia.org/wiki/File:I_cipressi_della_Val_D%27Orcia.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "italy-new.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 720,
+    "sourceBytes": 296811,
+    "sourceSha256": "2690e59b18e469710a70c9b3066f9783b92a8111cedf221e5ed26945c41bce44",
+    "variants": [
+      {
+        "file": "italy-160.webp",
+        "width": 160,
+        "height": 90,
+        "bytes": 2358,
+        "quality": 85,
+        "psnrDb": 37.39,
+        "sha256": "03367b1910a712050c8120d7ed87835c39cc50470f4ff797ca388b191c31db2c"
+      },
+      {
+        "file": "italy-480.webp",
+        "width": 480,
+        "height": 270,
+        "bytes": 19062,
+        "quality": 80,
+        "psnrDb": 35.74,
+        "sha256": "fac2f294bae82456f5e8663fe10cba843ad20a408374928292572ee4bae0315b"
+      },
+      {
+        "file": "italy-960.webp",
+        "width": 960,
+        "height": 540,
+        "bytes": 112508,
+        "quality": 80,
+        "psnrDb": 35.76,
+        "sha256": "3feee77eb0fe6999095b4e540cdfff73a5017ec1a706e7e7e377a43a59a0d2fc"
+      },
+      {
+        "file": "italy-1200.webp",
+        "width": 1200,
+        "height": 675,
+        "bytes": 198870,
+        "quality": 82,
+        "psnrDb": 36.51,
+        "sha256": "fd93eeb6974ce74f4ce1d19d1b8a398bf526291ea71c4d6bb77dd9a0fa68b9b7"
+      }
+    ]
+  },
+  "spain": {
+    "title": "File:Alhambra-atardecer.jpg",
+    "artist": "Carlos Delgado",
+    "source": "https://commons.wikimedia.org/wiki/File:Alhambra-atardecer.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "adaptation": "EXIF orientation, sRGB normalization when necessary, downsampling and lossy WebP encoding; no crop",
+    "sourceFile": "spain-new.jpg",
+    "sourceWidth": 1280,
+    "sourceHeight": 960,
+    "sourceBytes": 250496,
+    "sourceSha256": "03c7a84ac7f1cb95ba3d5b81d83b96c5f0e9969efc9d89d989a3e4bfbec9a439",
+    "variants": [
+      {
+        "file": "spain-160.webp",
+        "width": 160,
+        "height": 120,
+        "bytes": 3992,
+        "quality": 85,
+        "psnrDb": 35.65,
+        "sha256": "742dce3b5e78c1e040c38064c290eec6a000392480851dda0ec14ca7342c1560"
+      },
+      {
+        "file": "spain-480.webp",
+        "width": 480,
+        "height": 360,
+        "bytes": 21240,
+        "quality": 80,
+        "psnrDb": 35.32,
+        "sha256": "0e65a67c61bd0f526579b75c311f436185d0173f16fbf494e521ecd79cb6b6c5"
+      },
+      {
+        "file": "spain-960.webp",
+        "width": 960,
+        "height": 720,
+        "bytes": 79572,
+        "quality": 80,
+        "psnrDb": 36.45,
+        "sha256": "90186e4a21fc4475ba5b94cda9c142a1ef4ed4ab7f41dc82b1dbf126b30908fe"
+      },
+      {
+        "file": "spain-1200.webp",
+        "width": 1200,
+        "height": 900,
+        "bytes": 131168,
+        "quality": 82,
+        "psnrDb": 37.39,
+        "sha256": "04373976033f6a63591583e01510dd390590f8cea98e782d28569a702404ced8"
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 /* Display mode, units, theme, and language — the settings that persist to
    localStorage and drive both the Settings page and the navbar controls. */
 import { state } from "../core/state.js";
+import { emit } from "../core/app-bus.js";
 import { $, $$ } from "../core/dom.js";
 import { setStr, KEYS } from "../core/storage.js";
 import { t, applyStaticI18n } from "../core/i18n.js";
@@ -86,8 +87,10 @@ export function setClockSeconds(v) {
 export function applyTheme() {
   const dark =
     state.theme === "dark" ||
+    state.theme === "charcoal" ||
     (state.theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.body.dataset.theme = dark ? "dark" : "light";
+  document.body.dataset.palette = state.theme === "charcoal" ? "charcoal" : "default";
 }
 
 /* reflect current state on every Settings control */
@@ -137,7 +140,9 @@ const THEME_NAV_ICONS = {
 };
 export function syncThemeNav() {
   const icon = $("#themeBtnIcon");
-  if (icon) icon.innerHTML = THEME_NAV_ICONS[state.theme] || THEME_NAV_ICONS.light;
+  if (icon)
+    icon.innerHTML =
+      THEME_NAV_ICONS[state.theme === "charcoal" ? "dark" : state.theme] || THEME_NAV_ICONS.light;
   $$("#themeMenu [role=menuitemradio]").forEach((b) =>
     b.setAttribute("aria-checked", String(b.dataset.theme === state.theme)),
   );
@@ -184,4 +189,5 @@ export function setLang(lang) {
   renderNotifications();
   renderAllWeather();
   refreshMapLanguage(); /* localize map labels instantly, no recreation */
+  emit("language:changed", lang);
 }

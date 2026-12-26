@@ -5,7 +5,7 @@ import { state } from "../core/state.js";
 import { t } from "../core/i18n.js";
 import { setJSON, KEYS } from "../core/storage.js";
 import { emit } from "../core/app-bus.js";
-import { recordRecent } from "./recent-locations.js";
+import { isDeviceLocation, recordRecent } from "./recent-locations.js";
 import { fetchForecast } from "../weather/weather-provider.js";
 import { demoWeather } from "../weather/weather-demo.js";
 import { bumpPhotoToken, prefetchLocPhoto } from "../services/photo-api.js";
@@ -37,6 +37,9 @@ let lastErrToast = 0;
    response can never land on top of a faster later choice — the map would
    otherwise end up showing one place's name over another place's numbers. */
 let selectionToken = 0;
+/* A coordinate lookup starts before it can call selectLocation. Observe this
+   version to detect any newer committed selection while reverse geocoding. */
+export const locationSelectionVersion = () => selectionToken;
 /* Cancels the previous selection's weather request when a newer one starts,
    so a quick run of clicks downloads one forecast, not one per click. */
 let selectionController = null;
@@ -59,7 +62,7 @@ export async function selectLocation(loc) {
   state.loc = loc;
   bumpPhotoToken(); /* invalidate any in-flight photo swap from the previous place */
   resetMapSheet(); /* a genuinely new selection re-peeks at "half", not wherever the last one was left */
-  setJSON(KEYS.lastLocation, loc);
+  if (!isDeviceLocation(loc)) setJSON(KEYS.lastLocation, loc);
   recordRecent(loc); /* no-op unless the user opted in — see recent-locations.js */
   renderHeroSkeleton();
   /* the previous city's hazards must not hang over the one now loading */

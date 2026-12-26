@@ -236,8 +236,9 @@ export const VI = {
   insights: "Phân tích thời tiết",
   insightUvTitle: "Bảo vệ khỏi tia UV",
   insightUvLow:
-    "Chỉ số UV thấp hôm nay — không cần kem chống nắng cho các hoạt động ngắn ngoài trời.",
-  insightUvHigh: "Tia UV mạnh vào giữa trưa. Nên dùng kem chống nắng và kính râm.",
+    "Chỉ số UV cao nhất dự báo trong ngày dưới 3. Hãy cân nhắc bảo vệ da khi tiếp xúc lâu với ánh nắng hoặc có làn da nhạy cảm.",
+  insightUvHigh:
+    "Chỉ số UV cao nhất dự báo trong ngày từ 3 trở lên. Nên ở trong bóng râm, mặc quần áo bảo vệ, đeo kính râm và dùng kem chống nắng.",
   insightWindTitle: "Gió",
   insightWindCalm: "Gió lặng cả ngày — rất thích hợp để đạp xe hoặc dã ngoại.",
   insightWindStrong: "Dự kiến có gió giật mạnh. Hãy cố định các vật dụng ngoài trời.",
@@ -494,9 +495,9 @@ export const VI = {
     "Vị trí của bạn chỉ được sử dụng sau khi bạn cấp quyền, để hiển thị thời tiết địa phương. Tọa độ cần thiết có thể được gửi đến các dịch vụ thời tiết hoặc định vị địa lý mà ứng dụng sử dụng. Saint-Pierre Weather không vận hành cơ sở dữ liệu tài khoản người dùng.",
   aboutEduNote:
     "Saint-Pierre Weather là một dự án học tập tại trường và không thay thế các dịch vụ khí tượng chính thức.",
-  feat1T: "Dữ liệu chính xác",
+  feat1T: "Dữ liệu và mô hình thời tiết",
   feat1X:
-    "Chúng tôi sử dụng các nguồn dữ liệu đáng tin cậy và mô hình thời tiết tiên tiến để đảm bảo độ chính xác.",
+    "Chúng tôi dùng các nguồn dữ liệu và mô hình dự báo thời tiết uy tín. Điều kiện và dự báo có thể khác với thời tiết thực tế.",
   feat2T: "Cập nhật thường xuyên",
   feat2X: "Điều kiện thời tiết được làm mới thường xuyên để cung cấp thông tin mới nhất.",
   feat3T: "Giao diện tinh tế",
@@ -531,6 +532,7 @@ export const VI = {
   srcEsri: "Ảnh vệ tinh độ phân giải cao.",
   srcMaptiler: "Ô lưới bản đồ vector & định vị địa lý (kiểu vệ tinh lai).",
   srcPexels: "Ảnh địa điểm & địa danh miễn phí.",
+  srcUnsplash: "Ảnh địa danh đã được kiểm tra, có ghi nguồn trên từng ảnh.",
   srcBigdatacloud: "Định vị địa lý ngược dự phòng dùng để xác định địa điểm.",
   srcWikimedia: "Ảnh địa điểm cấp phép tự do, có ghi nguồn trên mỗi ảnh.",
   srcOpenWeather: "Độ che phủ mây cho lớp Mây trên bản đồ.",
@@ -566,15 +568,15 @@ export const VI = {
     "Có. Nhấp hoặc chạm vào một điểm trên bản đồ để xác định địa điểm gần nhất và xem thời tiết.",
   faqDataQ: "Các cảnh báo thời tiết có phải là chính thức không?",
   faqDataA:
-    "Không. Saint-Pierre Weather là dự án học tập tại trường và không thay thế các cảnh báo thời tiết chính thức.",
+    "Ứng dụng hiển thị cảnh báo chính thức của Cơ quan Thời tiết Quốc gia Hoa Kỳ tại những nơi có vùng phủ sóng. Khuyến nghị dựa trên dự báo không phải là cảnh báo chính thức; hãy luôn tham khảo cơ quan khí tượng địa phương.",
   privacyTitle: "Quyền riêng tư",
   privacySub: "Giải thích rõ ràng về thông tin mà Saint-Pierre Weather sử dụng và lưu trữ.",
   privacyLocalT: "Lưu trên thiết bị này",
   privacyLocalX:
-    "Tùy chọn hiển thị và mục yêu thích của bạn được lưu trên trình duyệt này. Tìm kiếm gần đây chỉ được lưu khi bạn bật tùy chọn đó.",
+    "Tùy chọn hiển thị, địa điểm yêu thích, lựa chọn so sánh, địa điểm được chọn thủ công gần nhất và bản ghi cảnh báo trong ứng dụng được lưu trên trình duyệt này. Tìm kiếm gần đây chỉ được lưu khi bật tùy chọn. Tọa độ thiết bị chỉ được sử dụng trong phiên trang hiện tại và không được lưu trong bộ nhớ của trình duyệt.",
   privacyLocationT: "Vị trí của bạn",
   privacyLocationX:
-    "Vị trí của bạn chỉ được sử dụng sau khi trình duyệt cấp quyền. Bạn có thể thay đổi quyền này trong cài đặt trình duyệt.",
+    "Vị trí thiết bị chỉ được sử dụng khi bạn cấp quyền. Tọa độ của địa điểm được chọn, từ khóa tìm kiếm và các yêu cầu bản đồ, thời tiết và ảnh cần thiết có thể được gửi tới nhà cung cấp bên ngoài được liệt kê trong Nguồn dữ liệu ở trang Giới thiệu. Bạn có thể thu hồi quyền vị trí trong cài đặt trình duyệt.",
   privacyAccountsT: "Không có tài khoản người dùng",
   privacyAccountsX:
     "Saint-Pierre Weather không yêu cầu tài khoản và không vận hành cơ sở dữ liệu hồ sơ người dùng.",
@@ -584,7 +586,7 @@ export const VI = {
   privacyKicker: "Tóm tắt về quyền riêng tư của bạn",
   privacyPromiseT: "Không tài khoản. Không hồ sơ người dùng.",
   privacyPromiseX:
-    "Saint-Pierre Weather chỉ lưu trữ những tùy chọn mà bạn chọn giữ lại trên trình duyệt này.",
+    "Tùy chọn, địa điểm yêu thích và lịch sử tìm kiếm tùy chọn được lưu trong trình duyệt này. Các yêu cầu tới nhà cung cấp bên ngoài và dịch vụ lưu trữ web có thể cung cấp địa chỉ IP và dữ liệu được yêu cầu theo chính sách quyền riêng tư của họ.",
   privacyRecentsT: "Tìm kiếm gần đây",
   privacyRecentsX:
     "Địa điểm gần đây là tùy chọn, giới hạn ở năm địa điểm và có thể xóa bất cứ lúc nào.",
@@ -603,6 +605,11 @@ export const VI = {
   themeSub: "Tùy chỉnh vẻ ngoài của giao diện.",
   themeLight: "Sáng",
   themeDark: "Tối",
+  themeCharcoal: "Xám than",
+  forecastPoint: "Điểm dự báo: {point} (không phải toàn khu vực)",
+  forecastPointUnknown: "Dự báo tại một điểm được chọn, không phải toàn khu vực",
+  uvDailyPeak: "Chỉ số UV cao nhất trong ngày",
+  uvUnavailable: "Không có dự báo UV; hãy xem hướng dẫn thời tiết địa phương.",
   themeSystem: "Theo hệ thống",
   setTime: "Thời gian",
   setTimeSub: "Chọn cách hiển thị đồng hồ địa phương.",

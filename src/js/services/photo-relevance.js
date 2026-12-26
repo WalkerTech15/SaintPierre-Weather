@@ -159,9 +159,7 @@ export function identityOnly(loc) {
 
 export function photoHaystack(photo) {
   if (!photo) return "";
-  return normalizeForMatch(
-    [photo.alt, photo.title, photo.description, photo.photographer].filter(Boolean).join(" "),
-  );
+  return normalizeForMatch([photo.alt, photo.title, photo.description].filter(Boolean).join(" "));
 }
 
 const EARTH_RADIUS_KM = 6371;
@@ -664,6 +662,31 @@ const NON_PHOTO_PHRASES = [
   "emblem",
   "seal of",
   "insignia",
+  /* works of visual art — a photograph or scan of a painting is not a
+     photograph of the landscape depicted in the painting */
+  "painting",
+  "paintings",
+  "oil on canvas",
+  "oil on panel",
+  "watercolor",
+  "watercolour",
+  "aquarelle",
+  "illustration",
+  "illustrations",
+  "drawing",
+  "drawings",
+  "lithograph",
+  "lithographs",
+  "woodblock print",
+  "engraving",
+  "engraved illustration",
+  "artwork",
+  "artworks",
+  "peinture",
+  "peintures",
+  "tableau",
+  "tableaux",
+  "gravure",
   /* documents */
   "scan of",
   "scans from",
@@ -709,4 +732,75 @@ export function isNonPhotographic(photo, loc) {
     ? NON_PHOTO_PHRASES
     : [...NON_PHOTO_PHRASES, ...ORBITAL_PHRASES];
   return phrases.some((phrase) => text.includes(` ${phrase} `) && !ownName.includes(` ${phrase} `));
+}
+
+/* A geotag identifies where an image was recorded, not what it depicts.
+   Reject people, artworks/composites and historical conflict imagery as
+   weather/location illustrations. At country/region scale, also reject
+   individual shop fronts and cave interiors; these cannot stand for an area.
+   Keep the test conservative: manually reviewed curated photographs bypass
+   dynamic ranking, and a named cave or mural POI is not a broad area. */
+export function isUnsuitablePlacePhoto(photo, loc) {
+  if (!photo) return true;
+  const subjects = [photo.title, photo.alt, photo.description, photo.categories]
+    .filter(Boolean)
+    .join(" ")
+    .replace(/([a-z])([A-Z])/g, "$1 $2");
+  const text = wordString(subjects);
+  const own = localizedVariants(loc?.name).map(wordString).join(" ");
+  const forbidden = [
+    "portrait",
+    "portraits",
+    "headshot",
+    "headshots",
+    "selfie",
+    "selfies",
+    "collage",
+    "montage",
+    "photomontage",
+    "mural",
+    "murals",
+    "war photograph",
+    "war photography",
+    "vietnam war",
+    "military parade",
+  ];
+  const broad = ["country", "region", "state", "province"].includes(loc?.kind);
+  if (broad)
+    forbidden.push(
+      "storefront",
+      "store front",
+      "shopfront",
+      "shop front",
+      "boutique",
+      "retail",
+      "facade",
+      "facades",
+      "interior",
+      "cave",
+      "caves",
+      "grotte",
+      "grottes",
+      "gours",
+      "maison hermes",
+    );
+  return forbidden.some(
+    (phrase) =>
+      text.includes(` ${phrase} `) && !(loc?.kind === "poi" && own.includes(` ${phrase} `)),
+  );
+}
+
+/* Countries cover thousands of different views; require actual scene
+   description instead of a country name alone. Metadata is never proof of
+   every pixel, so even accepted images get representative provenance. A
+   stricter filter is worth occasional flag-only fallbacks. */
+export function hasCountrySceneEvidence(photo, loc) {
+  const subject = wordString(
+    [photo?.title, photo?.alt, photo?.description].filter(Boolean).join(" "),
+  );
+  const names = [...localizedVariants(loc?.name), ...(loc?.aliases || [])].map(wordString);
+  if (!names.some((name) => name.trim().length >= 3 && subject.includes(name))) return false;
+  return / (landscape|landscapes|scenery|scenic|panorama|panoramic|skyline|cityscape|countryside|mountain|mountains|coast|coastline|valley|fields|forest|river|lake|temple|pagoda|tower|castle|palace|cathedral|bridge|park|waterfall|volcano|beach|street scene|street|square|architecture|building|buildings|church|cathedral|rue|eglise|aerial view|paysage|panoramique|montagne|montagnes|campagne|chateau|riviere|lac|pont|vue aerienne) /.test(
+    subject,
+  );
 }

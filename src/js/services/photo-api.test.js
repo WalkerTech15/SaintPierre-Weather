@@ -911,8 +911,8 @@ describe("wikimediaQuery — Commons-appropriate query construction", () => {
     expect(wikimediaQuery(loc)).not.toMatch(/cityscape|landscape travel|streets/i);
   });
 
-  it("is just the name for a country", () => {
-    expect(wikimediaQuery({ kind: "country", name: { en: "Japan" } })).toBe("Japan");
+  it("qualifies a country search for representative landscape scenes", () => {
+    expect(wikimediaQuery({ kind: "country", name: { en: "Japan" } })).toBe("Japan landscape");
   });
 
   it("is just the name for an ocean/sea, never a city-style query", () => {
@@ -1142,7 +1142,7 @@ describe("global country coverage — every flag-data country code has a valid p
       expect(pQuery.length).toBeGreaterThan(0);
       expect(wQuery.length).toBeGreaterThan(0);
       expect(pQuery.startsWith(code.toUpperCase())).toBe(true);
-      expect(wQuery).toBe(code.toUpperCase());
+      expect(wQuery).toBe(`${code.toUpperCase()} landscape`);
       /* relevance/ranking must never throw for any of these either */
       expect(() => relevanceKeywords(loc)).not.toThrow();
       expect(() => isRelevantPhoto(loc, { alt: "", photographer: "" })).not.toThrow();

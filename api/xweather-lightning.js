@@ -97,6 +97,7 @@ export async function lightningResponse(query, options = {}) {
   try {
     upstream = await fetchImpl(url, {
       headers: { Accept: "application/json" },
+      redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {

@@ -9,6 +9,7 @@
    the list says so and offers a retry, instead of the panel silently staying
    shut or showing stale rows. */
 import { state } from "../core/state.js";
+import { on } from "../core/app-bus.js";
 import { $, $$, esc } from "../core/dom.js";
 import { t } from "../core/i18n.js";
 import { findLocations, LOCATIONS } from "../data/locations.js";
@@ -42,6 +43,7 @@ import { switchView } from "../ui/navigation.js";
 let searchIndex = -1;
 let searchResults = [];
 let geoTimer = null;
+let selectedSearchLoc = null; // tracks the committed location, not a typed query
 let searchAbort = null; // cancels the in-flight geocoding request when the query changes
 
 /* How many places one query can list, and how many show before "More results".
@@ -376,9 +378,8 @@ function pickSearchResult(i) {
      a region or country. Keep the reviewed location record so its verified
      landmark image and metadata survive selection. */
   const loc = LOCATIONS.find((curated) => isSamePlace(curated, result)) || result;
-  /* full place name in the input so the chosen result is unambiguous */
-  $("#searchInput").value =
-    loc.fullName || [locName(loc), locRegion(loc), locCountry(loc)].filter(Boolean).join(", ");
+  /* Mark this as a committed selection before location:selecting fires. */
+  selectedSearchLoc = loc;
   closeMobileSearch();
   selectLocation(loc); /* fitBounds/flyTo + marker/popup + weather handled downstream */
   switchView("home");
@@ -456,7 +457,7 @@ function onSearchInput() {
         }
       }
     } finally {
-      searchAbort = null;
+      if (searchAbort?.signal === signal) searchAbort = null;
     }
   }, 300);
 }
@@ -503,8 +504,46 @@ function highlightSearch() {
 
 export function bindSearchEvents() {
   const input = $("#searchInput");
-  input.addEventListener("input", onSearchInput);
+  input.addEventListener("input", () => {
+    selectedSearchLoc = null;
+    onSearchInput();
+  });
   input.addEventListener("keydown", onSearchKey);
+  const cancelLookup = () => {
+    clearTimeout(geoTimer);
+    searchAbort?.abort();
+    searchAbort = null;
+    searchResults = [];
+    $("#searchResults").replaceChildren();
+    closeMobileSearch();
+  };
+  const displayLocation = (loc) => {
+    // Use localized fields rather than a provider's language-specific label.
+    // Addresses retain their exact provider label when one is available.
+    const parts = [locName(loc), locRegion(loc), locCountry(loc)].filter(Boolean);
+    return loc.kind === "address" && loc.fullName
+      ? loc.fullName
+      : [...new Set(parts)].join(", ") || loc.fullName || "";
+  };
+  on("location:selecting", (loc) => {
+    // A delayed URL/coordinate restore can begin while the visitor is
+    // actively typing. The query and its in-flight lookup belong to that
+    // visitor, not the background selection. An actual search choice sets
+    // selectedSearchLoc first, and an Explore click moves focus away.
+    if (!selectedSearchLoc && input.value.trim() && document.activeElement === input) return;
+    // The empty field remains a command menu for first-time visits. Once a
+    // place is selected or text entered, a different selection replaces it.
+    if (selectedSearchLoc || input.value.trim()) {
+      selectedSearchLoc = loc;
+      input.value = displayLocation(loc);
+    }
+    cancelLookup();
+  });
+  on("language:changed", () => {
+    if (selectedSearchLoc) input.value = displayLocation(selectedSearchLoc);
+    // Never let a request started under the previous language reopen results.
+    cancelLookup();
+  });
   input.addEventListener("focus", () => {
     if (input.value.trim()) onSearchInput();
     else showSuggestions();

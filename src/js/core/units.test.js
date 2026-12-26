@@ -18,6 +18,9 @@ import {
   convVisibility,
   fmtVisibility,
   visibilityUnit,
+  uvAdviceKey,
+  formatUv,
+  uvLabel,
 } from "./units.js";
 
 describe("toF", () => {
@@ -199,5 +202,25 @@ describe("visibility — its own setting, independent of temperature", () => {
 
     state.unitVisibility = "mi";
     expect(fmtVisibility(16.0934)).toBe(10); // 10 mi, whole-number branch
+  });
+});
+
+describe("UV forecast safety", () => {
+  it.each([0, 1, 2.9])("uses low-UV advice only below 3 (%s)", (uv) => {
+    expect(uvAdviceKey(uv)).toBe("insightUvLow");
+  });
+  it.each([2.96, 3, 4, 5, 6, 11])("recommends protection from index 3 (%s)", (uv) => {
+    expect(uvAdviceKey(uv)).toBe("insightUvHigh");
+  });
+  it.each([null, undefined, NaN, -1, Infinity, "3"])(
+    "does not interpret missing or invalid UV as zero (%s)",
+    (uv) => {
+      expect(uvAdviceKey(uv)).toBe("uvUnavailable");
+      expect(formatUv(uv)).toBe("—");
+      expect(uvLabel(uv)).toBe("—");
+    },
+  );
+  it("retains a genuinely observed zero", () => {
+    expect(formatUv(0)).toBe(0);
   });
 });

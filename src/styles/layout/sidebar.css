@@ -4,9 +4,12 @@
   position: sticky;
   top: var(--topnav-h);
   height: calc(100vh - var(--topnav-h));
+  height: calc(100dvh - var(--topnav-h));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: var(--s-3);
+  overflow-y: auto;
   padding: var(--s-4) var(--s-2) var(--s-3) var(--s-3);
 }
 .side-list {
@@ -19,8 +22,8 @@
   align-items: center;
   gap: 14px;
   width: 100%;
-  padding: 11px 14px;
-  border-radius: 14px;
+  padding: 12px 14px;
+  border-radius: var(--r-lg);
   font-size: 14.5px;
   font-weight: 500;
   color: var(--text-2);
@@ -30,11 +33,8 @@
     transform 0.15s var(--ease);
 }
 .side-item:hover {
-  background: rgb(15, 23, 42, 0.045);
+  background: var(--surface-hover);
   color: var(--text);
-}
-body[data-theme="dark"] .side-item:hover {
-  background: rgb(148, 163, 184, 0.08);
 }
 .side-item:active {
   transform: scale(0.98);
@@ -47,32 +47,33 @@ body[data-theme="dark"] .side-item:hover {
 .side-ico {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-md);
   transition: transform 0.25s var(--ease);
 }
 .side-item:hover .side-ico {
   transform: translateY(-1px);
 }
 .ico-home {
-  color: var(--primary);
+  color: var(--ink-primary);
   background: var(--primary-soft);
 }
 .ico-map {
-  color: var(--emerald);
+  color: var(--ink-emerald);
   background: var(--emerald-soft);
 }
 .ico-forecast {
-  color: var(--sky);
+  color: var(--ink-sky);
   background: var(--sky-soft);
 }
 .ico-fav {
-  color: var(--amber);
+  color: var(--ink-amber);
   background: var(--amber-soft);
 }
 .ico-about {
-  color: var(--violet);
+  color: var(--ink-violet);
   background: var(--violet-soft);
 }
 .ico-settings {
@@ -119,12 +120,11 @@ body[data-theme="dark"] .ico-settings {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   transition:
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease);
+    border-color var(--motion-fast),
+    background var(--motion-fast);
 }
 .side-pos:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  border-color: var(--control-border);
 }
 /* collapsed (denied/unavailable/timeout): compact — hint hidden until expanded */
 .side-pos.is-collapsed {

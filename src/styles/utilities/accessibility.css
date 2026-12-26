@@ -2,7 +2,7 @@
    skip link, screen-reader-only text, safe-area padding, touch targets. */
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -12,7 +12,10 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -23,8 +26,9 @@
   z-index: 200;
   padding: 12px 20px;
   border-radius: 12px;
-  background: var(--text);
-  color: #fff;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--focus-ring);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;

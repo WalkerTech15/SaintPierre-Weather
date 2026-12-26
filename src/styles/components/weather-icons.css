@@ -12,7 +12,7 @@
   /* Each icon supplies its own centre: clear is 32/32, partly cloudy is 24/23. */
   transform-box: view-box;
   transform-origin: var(--sun-cx, 32px) var(--sun-cy, 32px);
-  animation: spinSlow 26s linear infinite;
+  animation: none;
 }
 @keyframes spinSlow {
   to {
@@ -20,10 +20,10 @@
   }
 }
 .wi .cloud-a {
-  animation: drift 8s ease-in-out infinite alternate;
+  animation: none;
 }
 .wi .cloud-b {
-  animation: drift 10s ease-in-out infinite alternate-reverse;
+  animation: none;
 }
 @keyframes drift {
   from {
@@ -107,7 +107,7 @@
 }
 .wi .moon {
   transform-origin: 32px 32px;
-  animation: moonSway 9s ease-in-out infinite alternate;
+  animation: none;
 }
 @keyframes moonSway {
   from {

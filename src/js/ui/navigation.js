@@ -20,7 +20,15 @@ export function switchView(view) {
   });
   const target = $(`#view-${view}`);
   target.hidden = false;
-  requestAnimationFrame(() => target.classList.add("is-visible"));
+  // Expose the view immediately so keyboard focus and the map layout are
+  // ready before the next animation frame. CSS still owns the entry motion.
+  target.classList.add("is-visible");
+  requestAnimationFrame(() => {
+    if (state.view !== view) return;
+    // Scroll after the new view has a layout. Smooth scrolling can race a
+    // same-view Explore selection and stop with the hero under the sticky bar.
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
   $$(".side-item").forEach((b) => {
     const on = b.dataset.view === view;
     b.classList.toggle("is-active", on);
@@ -47,7 +55,6 @@ export function switchView(view) {
     if (view === "home") renderChart();
     if (view === "forecast") renderForecastPage();
   });
-  window.scrollTo({ top: 0, behavior: "smooth" });
   /* announced on the bus rather than by calling the URL layer directly, so
      navigation.js keeps no dependency on it (see core/app-bus.js) */
   emit("view:changed", view);

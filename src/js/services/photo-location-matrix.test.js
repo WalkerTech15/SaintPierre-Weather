@@ -237,7 +237,7 @@ describe("a region or state (Texas)", () => {
   it("a photograph naming the state is the state's photo", async () => {
     stubProviders({ text: [commons("Big Bend, Texas", { description: "Big Bend, Texas" })] });
     const r = await outcome(TEXAS);
-    expect(["exact", "regional"]).toContain(r.confidence);
+    expect(r.confidence).toBe("regional");
     expect(r.photo.source).toBe("wikimedia");
   });
 
@@ -349,5 +349,110 @@ describe("the outcomes stay distinct", () => {
       const photo = await fetchBestPhoto(loc);
       if (photo) expect(photoConfidence(photo)).not.toBe("exact");
     }
+  });
+});
+
+describe("audited photo subjects", () => {
+  const vietnam = LOCATIONS.find((l) => l.id === "vietnam");
+  const japan = LOCATIONS.find((l) => l.id === "japan");
+  const marais = place({
+    id: "geo-le-marais",
+    kind: "town",
+    cc: "FR",
+    lat: 48.857,
+    lon: 2.361,
+    name: { en: "Le Marais" },
+    region: { en: "Île-de-France" },
+    country: { en: "France" },
+  });
+  const cases = [
+    [vietnam, "VietnamMural", "Ha Long Bay coastal landscape, Vietnam"],
+    [
+      FRANCE,
+      "Gours_des_grottes_de_Saint_Marcel_d'Ardèche,_France",
+      "Lavender fields in Provence, France",
+    ],
+    [
+      japan,
+      "Exterior_view_of_the_illuminated_facade_of_Maison_Hermès,_Ginza,_Tokyo,_Japan",
+      "Mount Fuji mountain landscape, Japan",
+    ],
+  ];
+  it.each(cases)(
+    "rejects an audited unsuitable country image and accepts a representative scene",
+    async (loc, bad, good) => {
+      stubProviders({ text: [commons(bad), commons(good)] });
+      const result = await outcome(loc);
+      expect(result.photo.title).toBe(good + ".jpg");
+      expect(result.tier).toBe("country");
+      expect(result.photo.approximateOf).toBe(good);
+    },
+  );
+  it.each(cases)(
+    "keeps the flag when its only candidate is the audited inappropriate image",
+    async (loc, bad) => {
+      stubProviders({ text: [commons(bad)] });
+      expect((await outcome(loc)).confidence).toBe("none");
+    },
+  );
+  it("rejects newly observed France and Japan landscape paintings despite country/scene terms", async () => {
+    const francePainting = commons("Camille Pissarro, Landscape, Ile-de-France, 1873, NGA 164950", {
+      description: "Landscape, Ile-de-France",
+    });
+    francePainting.imageinfo[0].extmetadata.Categories.value = "1873 paintings by Camille Pissarro";
+    stubProviders({ text: [francePainting, commons("Provence lavender fields, France")] });
+    expect((await outcome(FRANCE)).photo.title).toBe("Provence lavender fields, France.jpg");
+    __resetPhotoCacheForTests();
+    stubProviders({
+      text: [
+        commons("EB1911 Japan - Landscape in snow", {
+          description: "Painting of a snow landscape of Japan.",
+        }),
+      ],
+    });
+    expect((await outcome(japan)).confidence).toBe("none");
+  });
+  it("a Le Marais geotag cannot make an unrelated portrait a place photo", async () => {
+    const portrait = commons("Erwan-Soumhi-portrait-2025", { lat: marais.lat, lon: marais.lon });
+    const scene = commons("Le Marais streetscape", { lat: marais.lat, lon: marais.lon });
+    stubProviders({ geo: [portrait, scene] });
+    expect((await outcome(marais)).photo.title).toBe("Le Marais streetscape.jpg");
+    __resetPhotoCacheForTests();
+    stubProviders({ geo: [portrait] });
+    expect((await outcome(marais)).confidence).toBe("none");
+  });
+  it("a country in a photographer name is not evidence about the scene", async () => {
+    const named = pexels("Lakeside landscape");
+    named.photographer = "France Studio";
+    stubProviders({ pexelsList: [named] });
+    expect((await outcome(FRANCE)).confidence).toBe("none");
+  });
+  it("an unlabeled Google country photo cannot outrank a titled representative scene", async () => {
+    stubProviders({
+      places: [googlePlace(japan, { types: ["country", "political"] })],
+      text: [commons("Mount Fuji mountain landscape, Japan")],
+    });
+    const result = await outcome(japan);
+    expect(result.photo.source).toBe("wikimedia");
+    expect(result.tier).toBe("country");
+    expect(globalThis.fetch.mock.calls.some(([url]) => String(url).includes("api/places"))).toBe(
+      false,
+    );
+  });
+  it("keeps the reviewed city/region landmarks and does not synthesize country photos", () => {
+    for (const [id, named] of [
+      ["tokyo", "Tokyo Tower"],
+      ["losangeles", "Hollywood Sign"],
+      ["newyork", "Statue of Liberty"],
+      ["texas", "The Alamo"],
+      ["quebec", "Château Frontenac"],
+      ["paris", "Eiffel Tower"],
+      ["sydney", "Sydney Opera House"],
+    ]) {
+      const loc = LOCATIONS.find((item) => item.id === id);
+      expect(loc?.landmark?.pexelsId, id).toBeTruthy();
+      expect(loc.landmark.en, id).toBe(named);
+    }
+    for (const loc of [vietnam, japan, FRANCE]) expect(loc.landmark?.pexelsId).toBeUndefined();
   });
 });

@@ -13,6 +13,8 @@
  * Everything here asserts the fixed behaviour, so each would fail again if
  * the defect came back. */
 import { test, expect, installMocks, nwsAlertFeature, nwsAlertsPayload } from "./mocks.js";
+import { LOCATIONS } from "../src/js/data/locations.js";
+import { reviewedPhotoFor } from "../src/js/data/reviewed-photos.js";
 
 async function boot(
   page,
@@ -359,9 +361,23 @@ test.describe("the hero title stays readable on a photo-less light sky", () => {
   for (const sky of ["clear-day", "fog", "snow"]) {
     test(`${sky}: every pixel behind the title clears 3:1 (large text)`, async ({ page }) => {
       await boot(page, { width: 375 });
-      await page.route("**/api/pexels**", (r) => r.abort());
+      const photo = reviewedPhotoFor(LOCATIONS.find((loc) => loc.id === "paris"));
+      const paths = [
+        photo.src,
+        ...Object.values(photo.sizes || {}),
+        ...(photo.variants || []).map((v) => v.src),
+      ].map((src) => new URL(src, "https://local.test").pathname);
+      await page.route(
+        (url) => paths.includes(url.pathname),
+        (r) => r.fulfill({ status: 503, body: "" }),
+      );
       await page.reload();
       await expect(page.locator("#heroCityName")).not.toBeEmpty();
+      await expect(page.locator("#heroLandmark .loc-photo")).toHaveAttribute(
+        "data-photo-confidence",
+        "none",
+      );
+      await expect(page.locator("#heroLandmark img")).toHaveCount(0);
       await page.evaluate(
         ([s]) => {
           document.querySelector("#heroBg").dataset.sky = s;

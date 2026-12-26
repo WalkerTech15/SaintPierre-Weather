@@ -562,60 +562,19 @@ test.describe("names, languages and the drawer's close control", () => {
     const close = page.locator("#mapPanelClose");
     await expect(close).toHaveAccessibleName("Masquer les détails météo");
 
-    /* Centred by its rendered ink, not its box: decode a screenshot of the
-       button and find the white cross inside its rounded red face. */
-    const png = (await close.screenshot({ animations: "disabled" })).toString("base64");
-    const off = await page.evaluate(async (b64) => {
-      const img = new Image();
-      img.src = `data:image/png;base64,${b64}`;
-      await img.decode();
-      const c = document.createElement("canvas");
-      c.width = img.width;
-      c.height = img.height;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      const d = ctx.getImageData(0, 0, c.width, c.height).data;
-      /* the button is rounded, so the drawer shows through its corners —
-         only pixels well inside the rounded face count */
-      const R = 11;
-      const inside = (x, y) => {
-        const cx = Math.min(Math.max(x, R), c.width - 1 - R);
-        const cy = Math.min(Math.max(y, R), c.height - 1 - R);
-        return (x - cx) ** 2 + (y - cy) ** 2 <= (R - 2) ** 2;
+    /* The drawn cross remains centered in its neutral, non-destructive control. */
+    const off = await close.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const svg = el.querySelector("svg").getBoundingClientRect();
+      return {
+        dx: svg.x + svg.width / 2 - box.x - box.width / 2,
+        dy: svg.y + svg.height / 2 - box.y - box.height / 2,
       };
-      let l = Infinity;
-      let t = Infinity;
-      let r = -1;
-      let b = -1;
-      for (let y = 2; y < c.height - 2; y++) {
-        for (let x = 2; x < c.width - 2; x++) {
-          if (!inside(x, y)) continue;
-          const i = (y * c.width + x) * 4;
-          if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
-            l = Math.min(l, x);
-            r = Math.max(r, x);
-            t = Math.min(t, y);
-            b = Math.max(b, y);
-          }
-        }
-      }
-      return { dx: (l + r + 1) / 2 - c.width / 2, dy: (t + b + 1) / 2 - c.height / 2 };
-    }, png);
+    });
     expect(Math.abs(off.dx)).toBeLessThanOrEqual(1);
     expect(Math.abs(off.dy)).toBeLessThanOrEqual(1);
-
-    /* Dismissible. Hiding asks for confirmation first, and that dialog has
-       to be genuinely on top of a map that now covers the whole viewport —
-       the topmost element at its confirm button must BE its confirm button. */
     await close.click();
-    const confirm = page.locator("#confirmDialogConfirm");
-    await expect(page.locator("#confirmDialog")).toBeVisible();
-    const onTop = await confirm.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-    });
-    expect(onTop).toBe(true);
-    await confirm.click();
+    await expect(page.locator("#confirmDialog")).toBeHidden();
     await expect(panel).toBeHidden();
     await expect(page.locator("#mapShowPanel")).toBeVisible();
     expect(overlapsOf(await floatingBoxes(page))).toEqual([]);

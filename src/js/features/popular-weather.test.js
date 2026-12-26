@@ -1,7 +1,6 @@
-/* The Map page's popular places: live batch, and demo fallback per place. */
+/* The Map page's popular places: live batch, and unavailable fallback per place. */
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { loadPopularWeather } from "./popular-weather.js";
-import { demoWeather } from "../weather/weather-demo.js";
 import { batchEntry } from "../weather/open-meteo.fixtures.js";
 
 const PARIS = { id: "paris", lat: 48.8566, lon: 2.3522, name: { en: "Paris" } };
@@ -18,9 +17,8 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-function expectedDemo(loc) {
-  const w = demoWeather(loc);
-  return { loc, temp: w.current.temp, code: w.current.code, isDay: w.current.isDay };
+function expectedUnavailable(loc) {
+  return { loc, temp: null, code: null, isDay: null };
 }
 
 describe("loadPopularWeather", () => {
@@ -37,26 +35,26 @@ describe("loadPopularWeather", () => {
     ]);
   });
 
-  it("falls back to demo data for every place when the request fails", async () => {
+  it("keeps place names without inventing weather when the request fails", async () => {
     globalThis.fetch = vi.fn(async () => {
       throw new TypeError("Failed to fetch");
     });
     await expect(loadPopularWeather([PARIS, TOKYO])).resolves.toEqual([
-      expectedDemo(PARIS),
-      expectedDemo(TOKYO),
+      expectedUnavailable(PARIS),
+      expectedUnavailable(TOKYO),
     ]);
   });
 
   it("falls back on an HTTP error", async () => {
     globalThis.fetch = vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) }));
-    await expect(loadPopularWeather([PARIS])).resolves.toEqual([expectedDemo(PARIS)]);
+    await expect(loadPopularWeather([PARIS])).resolves.toEqual([expectedUnavailable(PARIS)]);
   });
 
   it("falls back for the whole list when the response has too few entries", async () => {
     globalThis.fetch = vi.fn(async () => ok([batchEntry(20)]));
     await expect(loadPopularWeather([PARIS, TOKYO])).resolves.toEqual([
-      expectedDemo(PARIS),
-      expectedDemo(TOKYO),
+      expectedUnavailable(PARIS),
+      expectedUnavailable(TOKYO),
     ]);
   });
 });

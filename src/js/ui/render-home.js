@@ -10,6 +10,8 @@ import {
   windUnit,
   compass,
   uvLabel,
+  uvAdviceKey,
+  formatUv,
   convTemp,
   convWind,
   fmtPressure,
@@ -28,6 +30,7 @@ import {
   locCountry,
   locAccessibleName,
   locHierarchyLabel,
+  locForecastPointLabel,
   kindLabel,
   locKindLabel,
   localTimeStr,
@@ -130,7 +133,9 @@ export function renderHero() {
           <svg viewBox="0 0 24 24" width="19" height="19" fill="${fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.1L12 17l-5.5 3 1-6.1L3 9.5l6.3-.9L12 3z"/></svg>
         </button>
       </h1>
-      <p class="hero-region">${heroLocLine} ${landmarkLine}</p>
+      <p class="hero-region">${heroLocLine} ${landmarkLine}
+        ${locForecastPointLabel(loc) ? `<span class="hero-forecast-point">${esc(locForecastPointLabel(loc))}</span>` : ""}
+      </p>
     </div>
     <div class="hero-main">
       <div class="hero-now">
@@ -260,7 +265,7 @@ const METRICS = [
     key: "uvIndex",
     icon: "uv",
     tint: "tint-amber",
-    val: (c) => `${Math.round(c.uv * 10) / 10}`,
+    val: (c) => `${formatUv(c.uv)}`,
     foot: (c) => uvLabel(c.uv),
   },
   {
@@ -477,7 +482,12 @@ export function forecastCardHtml(d, i) {
    (see ui/render-forecast.js) — just fewer per row before it scrolls. */
 export function renderForecast() {
   $("#forecastRow").innerHTML = state.wx.daily.slice(0, 7).map(forecastCardHtml).join("");
-  $("#forecastSub").textContent = `${t("forecastFor")} ${locHierarchyLabel(state.loc)}`;
+  $("#forecastSub").textContent = [
+    `${t("forecastFor")} ${locHierarchyLabel(state.loc)}`,
+    locForecastPointLabel(state.loc),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 const CHART_TABS = [
@@ -516,17 +526,40 @@ const CHART_TABS = [
 ];
 
 export function renderChartTabs() {
-  $("#chartTabs").innerHTML = CHART_TABS.map(
+  const host = $("#chartTabs");
+  const focusedTab = host.contains(document.activeElement)
+    ? document.activeElement.dataset.tab
+    : null;
+  host.innerHTML = CHART_TABS.map(
     (tab) => `
-    <button role="tab" aria-selected="${state.chartTab === tab.id}" data-tab="${tab.id}">${t(tab.labelKey)}</button>`,
+    <button type="button" role="tab" aria-selected="${state.chartTab === tab.id}" tabindex="${state.chartTab === tab.id ? 0 : -1}" data-tab="${tab.id}">${t(tab.labelKey)}</button>`,
   ).join("");
-  $$("#chartTabs button").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      state.chartTab = btn.dataset.tab;
-      renderChartTabs();
-      renderChart();
-    }),
-  );
+  const buttons = $$("#chartTabs button");
+  const activate = (btn) => {
+    state.chartTab = btn.dataset.tab;
+    buttons.forEach((b) => {
+      b.setAttribute("aria-selected", String(b === btn));
+      b.tabIndex = b === btn ? 0 : -1;
+    });
+    renderChart();
+  };
+  buttons.forEach((btn, index) => {
+    btn.addEventListener("click", () => activate(btn));
+    btn.addEventListener("keydown", (event) => {
+      const next = {
+        ArrowRight: (index + 1) % buttons.length,
+        ArrowLeft: (index - 1 + buttons.length) % buttons.length,
+        Home: 0,
+        End: buttons.length - 1,
+      }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      buttons[next].focus();
+      activate(buttons[next]);
+    });
+  });
+  // Language/unit/weather updates can redraw the tab labels independently.
+  buttons.find((btn) => btn.dataset.tab === focusedTab)?.focus({ preventScroll: true });
 }
 
 export function renderChart() {
@@ -543,6 +576,10 @@ export function renderChart() {
 }
 
 export function renderInsights() {
+  if (state.isDemo) {
+    $("#insightsGrid").innerHTML = `<p class="insight-body">${esc(t("wxNoticeText"))}</p>`;
+    return;
+  }
   const wx = state.wx;
   const uvMax = wx.daily[0].uvMax;
   const windMax = wx.daily[0].windMax;
@@ -552,9 +589,9 @@ export function renderInsights() {
       emoji: "🧴",
       tint: "tint-amber",
       title: t("insightUvTitle"),
-      text: uvMax >= 5 ? t("insightUvHigh") : t("insightUvLow"),
-      value: Math.round(uvMax * 10) / 10,
-      sub: t("uvIndex"),
+      text: t(uvAdviceKey(uvMax)),
+      value: formatUv(uvMax),
+      sub: t("uvDailyPeak"),
     },
     {
       emoji: "🍃",

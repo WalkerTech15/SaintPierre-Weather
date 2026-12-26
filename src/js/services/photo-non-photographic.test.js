@@ -249,7 +249,8 @@ describe("McKinley County — the unrelated chart is never the place photo", () 
     expect(photo).not.toBeNull();
     expect(photo.title).toBe("McKinley County New Mexico Court House.jpg");
     expect(photo.mime).toBe("image/jpeg");
-    expect(photoConfidence(photo)).toBe("exact");
+    expect(photoConfidence(photo)).toBe("regional");
+    expect(photo.approximateOf).toContain("Court House");
   });
 
   it("shows no image rather than a chart when charts and scans are all there is", async () => {
@@ -268,9 +269,9 @@ describe("McKinley County — the unrelated chart is never the place photo", () 
 });
 
 describe("the four outcomes, told apart", () => {
-  it("exact — a photograph that names the place", async () => {
+  it("regional — a courthouse is not a photograph of the whole county", async () => {
     stubCommons({ text: [COURTHOUSE] });
-    expect(photoConfidence(await fetchBestPhoto(MCKINLEY))).toBe("exact");
+    expect(photoConfidence(await fetchBestPhoto(MCKINLEY))).toBe("regional");
   });
 
   it("regional — a photograph that names only the state", async () => {

@@ -70,6 +70,34 @@ const timedOut = () => json(504, { error: "timeout" });
 
 const isTimeout = (error) => error?.name === "TimeoutError" || error?.name === "AbortError";
 
+/* Bound the body before allocating it, including chunked responses. A false
+ * Content-Length cannot bypass the streaming cap. */
+async function readTileBody(response) {
+  const declared = response.headers.get("Content-Length");
+  if (declared !== null && Number(declared) > MAX_TILE_BYTES) {
+    await response.body?.cancel();
+    throw new Error("Tile exceeds size limit");
+  }
+  if (!response.body) throw new Error("Missing tile body");
+  const reader = response.body.getReader();
+  const chunks = [];
+  let length = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return Buffer.concat(chunks, length);
+      length += value.byteLength;
+      if (length > MAX_TILE_BYTES) {
+        await reader.cancel();
+        throw new Error("Tile exceeds size limit");
+      }
+      chunks.push(Buffer.from(value));
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 /**
  * Validates the request, calls OpenWeatherMap and maps every outcome onto
  * `{ status, headers, body, json }`. `body` is a Buffer for a tile and a plain
@@ -91,6 +119,7 @@ export async function cloudsResponse(query, options = {}) {
   try {
     upstream = await fetchImpl(tileUrl(tile, apiKey), {
       headers: { Accept: "image/png" },
+      redirect: "error",
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
@@ -102,13 +131,14 @@ export async function cloudsResponse(query, options = {}) {
 
   let bytes;
   try {
-    bytes = Buffer.from(await upstream.arrayBuffer());
+    bytes = await readTileBody(upstream);
   } catch (error) {
     return isTimeout(error) ? timedOut() : upstreamError();
   }
   /* Only a PNG leaves here — an HTML or JSON body from a misbehaving upstream
      is never relayed to the browser as an image. */
-  const isPng = bytes.length > 8 && bytes.subarray(1, 4).toString("latin1") === "PNG";
+  const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const isPng = bytes.length > 8 && bytes.subarray(0, 8).equals(pngMagic);
   if (!isPng || bytes.length > MAX_TILE_BYTES) return upstreamError();
 
   return {

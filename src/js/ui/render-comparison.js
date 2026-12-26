@@ -13,8 +13,14 @@
  * button — reachable by keyboard in DOM order, no roving tabindex needed. */
 import { $, $$, esc } from "../core/dom.js";
 import { t } from "../core/i18n.js";
-import { fmtTemp, tempUnit, fmtWind, windUnit, uvLabel } from "../core/units.js";
-import { locName, locAccessibleName, locCountryFlagHtml, localTimeStr } from "../core/location.js";
+import { fmtTemp, tempUnit, fmtWind, windUnit, uvLabel, formatUv, validUv } from "../core/units.js";
+import {
+  locName,
+  locAccessibleName,
+  locCountryFlagHtml,
+  localTimeStr,
+  locForecastPointLabel,
+} from "../core/location.js";
 import {
   COMPARISON_METRICS,
   comparableLocations,
@@ -28,6 +34,7 @@ import {
   removeFromComparison,
   clearComparison,
   comparisonFull,
+  pruneComparison,
   loadComparisonWeather,
 } from "../features/comparison.js";
 import { showToast } from "./notifications.js";
@@ -68,7 +75,7 @@ export function formatComparisonCell(metric, entry) {
     }
     case "uv": {
       const v = num(entry.uv);
-      return v === null ? DASH : `${Math.round(v)} · ${uvLabel(v)}`;
+      return !validUv(v) ? DASH : `${formatUv(v)} · ${uvLabel(v)}`;
     }
     case "airQuality": {
       const v = num(entry.aqi);
@@ -128,7 +135,7 @@ export function comparisonView(locs, wx = {}, options = {}) {
 export function buildComparisonRows(locs, wx = {}, columns = {}) {
   return COMPARISON_METRICS.map((metric) => ({
     metric,
-    label: t(metric === "uv" ? "uvIndex" : metric),
+    label: t(metric === "uv" ? "uvDailyPeak" : metric),
     cells: locs.map((loc) =>
       columns[loc.id] === "loading" ? LOADING : formatComparisonCell(metric, wx[loc.id]),
     ),
@@ -206,7 +213,7 @@ function tableHtml(locs, view) {
               .map(
                 (loc) => `<th scope="col">
                   <span class="compare-col">
-                    <span class="compare-col-name">${locCountryFlagHtml(loc)}${esc(locName(loc))}</span>
+                    <span class="compare-col-name">${locCountryFlagHtml(loc)}${esc([locName(loc), locForecastPointLabel(loc)].filter(Boolean).join(" · "))}</span>
                     <button type="button" class="compare-remove" data-compare-remove="${esc(loc.id)}"
                       aria-label="${esc(t("compareRemove").replace("{name}", locAccessibleName(loc)))}">
                       <span aria-hidden="true">×</span>
@@ -349,6 +356,9 @@ export function refreshComparison() {
 /* Called when the view opens: same flow, but honouring the freshness
    window rather than forcing a refetch. */
 export function loadComparison() {
+  // A formerly-current, unsaved place stops being comparable after selecting
+  // a different place. Drop its stored ID before computing the cap.
+  pruneComparison();
   const pending = comparisonLocations().length >= 2 ? loadComparisonWeather() : null;
   renderComparison();
   pending?.then(() => renderComparison());
